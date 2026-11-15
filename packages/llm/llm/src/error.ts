@@ -37,6 +37,9 @@ export const LLM_FAILURE_CODES = {
   INVALID_DIRECTORY: {},
   INVALID_DISCOVERY: {},
   INVALID_MODEL_CONTEXT: {},
+  // Fork pricing (per-attempt rate bands): a catalog cost that fails the price
+  // shape check. Not a retry choice — a bad rate is a configuration fault.
+  INVALID_MODEL_COST: {},
   INVALID_MODEL_INFO: {},
   INVALID_MODEL_MAX_TOKENS: {},
   INVALID_MODEL_REASONING: {},

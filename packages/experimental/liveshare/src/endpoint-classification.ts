@@ -88,7 +88,6 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'session/composerDraft': 'owner-only', // owner's unsent input for one Session
   'session/setComposerDraft': 'owner-only', // owner's unsent input for one Session
   'session/handoff': 'owner-only', // condenses a source Session and archives it
-  'account/ackBonusNotified': 'owner-only', // owner account and sign-in; the served page never reads it
   'account/cancelSignIn': 'owner-only', // owner account and sign-in; the served page never reads it
   'account/getBalance': 'owner-only', // owner account and sign-in; the served page never reads it
   'account/getProfile': 'owner-only', // owner account and sign-in; the served page never reads it

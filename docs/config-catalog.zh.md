@@ -2041,7 +2041,7 @@ export interface Config {
 
 ## `@deepseek-ai/dsh-llm`
 
-- `source`: [`packages/llm/llm/src/index.ts:397`](../packages/llm/llm/src/index.ts)
+- `source`: [`packages/llm/llm/src/index.ts:412`](../packages/llm/llm/src/index.ts)
 
 ```ts config-catalog
 /** Configuration for the `llm` service. */

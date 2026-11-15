@@ -248,7 +248,7 @@ export class SessionController extends TypertRemoteService {
     // is a refusal — an Agent someone else owns, one that is not idle, and an
     // observation an active lease holds are all left alone, because the point
     // is to stop paying for a Session nobody is using.
-    ctx.on('workspace/session-archived', (sessionId: SessionId) => {
+    ctx.on('workspace/session-archived', ({ sessionId }: { sessionId: SessionId }) => {
       void this.releaseArchived(sessionId).catch((error: unknown) => {
         this.ctx.logger.warn(`archiving "${sessionId}" released nothing: ${String(error)}`)
       })
