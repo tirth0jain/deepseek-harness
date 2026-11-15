@@ -79,9 +79,9 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'remoteAccess/follow': 'always-allowed', // every Peer reads its own access snapshot before any policy
 
   // ── owner-only ───────────────────────────────────────────────────────────────
-  // No reader role names these and no plugin offers them today, so the conservative class is
-  // owner-only. A plugin that intends to expose one reclassifies it as 'plugin-offered', which still
-  // only makes it eligible for the declaration path; the owner's per-share selection is the grant.
+  // No reader role names these, so the conservative class is owner-only. A share's method policy
+  // decides whether one installed plugin's method reaches its viewers; this table only decides what
+  // the core share roles grant.
   // Fork surfaces whose data belongs to the serving owner, not a share viewer:
   // a draft is one reader's unsent input, and a handoff rewrites the source
   // Session and archives it, so neither is reachable through a share.
@@ -93,16 +93,18 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'account/getBalance': 'owner-only', // owner account and sign-in; the served page never reads it
   'account/getProfile': 'owner-only', // owner account and sign-in; the served page never reads it
   'account/getState': 'owner-only', // owner account and sign-in; the served page never reads it
-  'account/getUnnotifiedBonuses': 'owner-only', // owner account and sign-in; the served page never reads it
+  'account/getNotificationContent': 'owner-only', // owner account and sign-in; the served page never reads it
+  'account/getNotifications': 'owner-only', // owner account and sign-in; the served page never reads it
+  'account/reportNotificationEvent': 'owner-only', // owner account and sign-in; the served page never reads it
   'account/hasRunningAccountTasks': 'owner-only', // owner account and sign-in; the served page never reads it
   'account/signOut': 'owner-only', // owner account and sign-in; the served page never reads it
   'account/startSignIn': 'owner-only', // owner account and sign-in; the served page never reads it
   'account/watch': 'owner-only', // owner account and sign-in; the served page never reads it
   'account/watchExpiry': 'owner-only', // owner account and sign-in; the served page never reads it
-  'job/follow': 'owner-only', // owner background jobs
+  'job/follow': 'owner-only', // owner background jobs'
   'job/kill': 'owner-only', // owner background jobs
-  'job/list': 'owner-only', // owner background jobs
-  'fileReferences/list': 'owner-only', // owner composer reference search
+  'job/list': 'owner-only', // owner background jobs'
+  'fileReferences/list': 'owner-only', // owner file references'
   'session/create': 'owner-only', // owner creates a Session
   'session/initializeDefaultModel': 'owner-only', // owner initializes a Session default model
   'session/openWorkspacePath': 'owner-only', // owner opens a Workspace path
@@ -126,6 +128,7 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'terminal/rename': 'owner-only', // owner terminals
   'terminal/retain': 'owner-only', // owner terminals
   'terminal/shells': 'owner-only', // owner terminals
+  'terminal/watch': 'owner-only', // owner terminals
   'directoryPicker/createDirectory': 'owner-only', // owner filesystem picker
   'directoryPicker/list': 'owner-only', // owner filesystem picker
   'directoryPicker/pick': 'owner-only', // owner filesystem picker
@@ -140,10 +143,11 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'workspace/unarchiveSession': 'owner-only', // owner unarchives a Session
   'workspace/unpinSession': 'owner-only', // owner unpins a Session
   'workspaceFiles/changes': 'owner-only', // owner Workspace file access
-  'workspaceFiles/list': 'owner-only', // owner Workspace file access
-  'workspaceFiles/read': 'owner-only', // owner Workspace file access
-  'workspaceFiles/readBytes': 'owner-only', // owner Workspace file access
-  'workspaceFiles/stat': 'owner-only', // owner Workspace file access
+  'workspaceFiles/list': 'owner-only', // owner Workspace file access'
+  'workspaceFiles/read': 'owner-only', // absolute paths reach files outside the Workspace, so no share offers it
+  'workspaceFiles/readBytes': 'owner-only', // absolute paths reach files outside the Workspace, so no share offers it
+  'workspaceFiles/search': 'owner-only', // owner Workspace file access
+  'workspaceFiles/stat': 'owner-only', // absolute paths reach files outside the Workspace, so no share offers it
   'pluginManager/cancelInstall': 'owner-only', // owner plugin management
   'pluginManager/inspect': 'owner-only', // owner plugin management
   'pluginManager/installBundle': 'owner-only', // owner plugin management
@@ -168,8 +172,8 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'productAnalytics/watchPolicy': 'owner-only', // owner product analytics
   'pluginRegistryProbe/fastest': 'owner-only', // owner plugin registry probe
   'sessionReferenceResolver/candidates': 'owner-only', // owner composer reference resolution
-  'officeToPdf/generation': 'owner-only', // owner document export
-  'officeToPdf/render': 'owner-only', // owner document export
+  'officeKit/generation': 'owner-only', // owner document export
+  'officeKit/render': 'owner-only', // owner document export
   'speech/cancelPreparation': 'owner-only', // owner voice input
   'speech/catalog': 'owner-only', // owner voice input
   'speech/configure': 'owner-only', // owner voice input
@@ -212,14 +216,19 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'goals/pause': 'owner-only', // owner pauses a goal
   'goals/resume': 'owner-only', // owner resumes a goal
   'pluginInventory/list': 'owner-only', // owner plugin inventory
+  'mcpManager/probe': 'owner-only', // owner MCP server management
+  'mcpManager/restart': 'owner-only', // owner MCP server management
+  'mcpManager/watch': 'owner-only', // owner MCP server management
   'commands/execute': 'owner-only', // owner executes a slash command
   'permissionPresets/catalog': 'owner-only', // owner permission presets
   'userQuestions/answer': 'owner-only', // owner answers a pending question
   'userQuestions/attachWait': 'owner-only', // owner answers a pending question
   'llm/discoverModels': 'owner-only', // owner discovers models
+  'web/listProviders': 'owner-only', // owner web search and fetch settings
   'agentPresets/list': 'owner-only', // owner agent presets
   'agentPresets/read': 'owner-only', // owner agent presets
   'agentPresets/select': 'owner-only', // owner agent presets
+  'agentTeams/setEnabled': 'owner-only', // owner Team mode
   'schedule/catalog': 'owner-only', // owner schedules
   'schedule/create': 'owner-only', // owner schedules
   'schedule/deliveryLimits': 'owner-only', // owner schedules
@@ -229,13 +238,14 @@ export const VIEWER_ENDPOINT_CLASSES = {
   'schedule/list': 'owner-only', // owner schedules
   'schedule/run': 'owner-only', // owner schedules
   'schedule/view': 'owner-only', // owner schedules
-  'subagents/interruptByParent': 'owner-only', // owner subagents
+  'subagents/interruptByUser': 'owner-only', // owner subagents
   'subagents/prompt': 'owner-only', // owner subagents
 
   // Owner share management stays on the owner's own page; a `share-viewer` Peer is refused first.
   'liveshareShares/audit': 'owner-only',
   'liveshareShares/capabilities': 'owner-only',
   'liveshareShares/create': 'owner-only',
+  'liveshareShares/addSessions': 'owner-only',
   'liveshareShares/identity': 'owner-only',
   'liveshareShares/list': 'owner-only',
   'liveshareShares/relay': 'owner-only',

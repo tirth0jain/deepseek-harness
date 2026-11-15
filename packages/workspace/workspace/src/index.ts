@@ -145,22 +145,22 @@ declare module '@deepseek-ai/cordis' {
      */
     'workspace/session-stop'(request: SessionActivityRequest): Promise<void> | void
     /**
-     * One session was archived durably.
-     *
-     * Archiving is a registry flag, not a lifecycle: this registry never
-     * touches a session's log or its Agent, and the session stays readable.
-     * The announcement exists so whoever owns those resources can give them
-     * back, which is what makes archiving a way to stop paying for a session
-     * rather than only a way to hide it. A listener must therefore tolerate the
-     * session being read or resumed again immediately afterwards.
-     *
-     * It follows both the durable write and any `stopActivity` request, so a
-     * listener that releases an Agent never races a stop that is still
-     * settling that same session.
-     * @param sessionId - the archived session.
-     * @mode emit
+    /**
+     * Admit optional follow-up work after durable archival and any stop requests.
+     * Dispatched inside the registry's write queue: a listener registers its work
+     * and returns, and runs the work and any unbounded I/O afterwards. Listener
+     * failures are logged without undoing archival. Listeners own and drain their background work.
+     * @param request - newly archived Session; repeated archive requests do not dispatch.
+     * @mode parallel
      */
-    'workspace/session-archived'(sessionId: SessionId): void
+    'workspace/session-archived'(request: SessionActivityRequest): Promise<void> | void
+    /**
+     * Cancel or settle archive follow-up work before making a Session available again.
+     * A rejection retains the archived state.
+     * @param request - Session about to leave the archive set.
+     * @mode parallel
+     */
+    'workspace/session-unarchiving'(request: SessionActivityRequest): Promise<void> | void
   }
 }
 
@@ -376,7 +376,7 @@ export class WorkspaceRegistry extends Service {
    * resolves without writing, asking, or stopping.
    * @param sessionId - The session to archive.
    * @param options - Whether running work is stopped instead of refusing.
-   * @returns resolution after durability and, with `stopActivity`, after every stop request was issued.
+   * @returns resolution after durability, any stop requests, and follow-up admission.
    */
   archiveSession(sessionId: SessionId, options: ArchiveSessionOptions = {}): Promise<void> {
     return this.enqueueOperation(async () => {
@@ -399,9 +399,11 @@ export class WorkspaceRegistry extends Service {
         pinnedSessionIds: state.pinnedSessionIds.filter(id => id !== sessionId),
       })
       if (options.stopActivity === true) await this.stopSessionActivity(sessionId)
-      // Announced after durability, so a listener never gives back resources
-      // for an archive that a later write could still lose.
-      this.ctx.emit('workspace/session-archived', sessionId)
+      try {
+        await this.ctx.parallel('workspace/session-archived', { sessionId })
+      } catch (error) {
+        this.ctx.logger.warn('Session archived, but archive follow-up admission failed: %s', error)
+      }
     })
   }
 
@@ -421,6 +423,7 @@ export class WorkspaceRegistry extends Service {
       // check-then-write pair cannot interleave with a concurrent archive.
       const state = this.requireState()
       if (!state.archivedSessionIds.includes(sessionId)) return
+      await this.ctx.parallel('workspace/session-unarchiving', { sessionId })
       await this.setState({
         ...state,
         archivedSessionIds: state.archivedSessionIds.filter(id => id !== sessionId),

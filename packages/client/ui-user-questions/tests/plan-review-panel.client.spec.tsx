@@ -44,7 +44,7 @@ const sessionState: SessionState = {
   openError: null,
   hasMore: false,
   baseSeq: SessionSeq(0),
-  loadingOlder: false,
+  loadingOlder: false, historyLoadStatus: 'idle', historyWasPartial: false,
   promptError: null,
   blank: false,
   lastAgentError: null,

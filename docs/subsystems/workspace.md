@@ -210,12 +210,7 @@ Host service backing the generated `ctx.remote.directoryPicker` namespace. The s
 
 /**
  * List one directory level for a Remote caller's in-app browser.
- *
- * A scoped caller browses only its own tree: an absent path opens at a root
- * the caller owns rather than the shared host home, a path outside those
- * roots is refused before anything is scanned, and the returned ancestry is
- * cut at the root so the trail cannot be walked back above it.
- * @param path - absolute directory to list; absent lists the caller's own root.
+ * @param path - absolute directory to list; absent lists the home directory.
  * @param signal - caller lifetime; abort stops the backend's scan instead of
  *   letting it outlive a disconnected caller.
  * @returns the level's listing with its ancestry.
@@ -224,9 +219,6 @@ Host service backing the generated `ctx.remote.directoryPicker` namespace. The s
 
 /**
  * Create one child directory for a Remote caller's in-app browser.
- *
- * The created path is checked as well as the parent: a wire can name a
- * parent its caller does not own, and `mkdir` runs as the host process.
  * @param path - absolute existing parent directory.
  * @param name - single non-blank path segment.
  * @returns the created directory's absolute path.
@@ -274,6 +266,44 @@ Typed Remote control of transient Session-owned terminal processes.
  * @returns the existing or newly committed terminal.
  */
 @Remote async create(agent: Agent, request: TerminalCreateRequest, signal: AbortSignal): Promise<WebTerminalInfo>
+
+/**
+ * Open a terminal for the Session's Agent under a caller-resolved sandbox policy; it appears in every
+ * window that watches the Session and passes to the person on the person's first typed input.
+ * @param agent - Session owner whose Agent requests the terminal.
+ * @param request - title, directory, dimensions, sandbox policy and shell preference.
+ * @param signal - allocation cancellation; a committed terminal outlives it.
+ * @returns the Agent's handle for the committed terminal.
+ * @throws RemoteError `terminal/limit-reached` when the Session or Agent terminal limit is reached.
+ * @throws Error when the title is blank or longer than 120 characters.
+ */
+async openForAgent(agent: Agent, request: AgentTerminalRequest, signal: AbortSignal): Promise<AgentTerminal>
+
+/**
+ * Render a page of any terminal in the Agent's Session, including terminals the person opened.
+ * @param agent - Session owner.
+ * @param id - terminal identity.
+ * @param request - page position and byte bound.
+ * @returns rendered screen text, including output received before the call.
+ * @throws RemoteError `terminal/unavailable` when the terminal is missing or closes before the screen is read.
+ */
+readScreen(agent: Agent, id: WebTerminalId, request: TerminalScreenRequest): Promise<TerminalScreenPage>
+
+/**
+ * Observe whether a Session terminal's shell is running a command.
+ * @param agent - Session owner.
+ * @param id - terminal identity.
+ * @returns idle, busy, or unknown for unsupported shells and sandboxed launches.
+ */
+inspectActivity(agent: Agent, id: WebTerminalId): Promise<'idle' | 'busy' | 'unknown'>
+
+/**
+ * Stream the Session's retained terminals as whole sets, without resolving or activating an Agent.
+ * @param sessionId - watched Session identity.
+ * @param signal - stream cancellation.
+ * @returns the current set, then a new set after creation, removal or any published state change.
+ */
+@Remote({ mode: 'stream' }) async *watch(sessionId: SessionId, signal: AbortSignal): AsyncIterable<WebTerminalInfo[]>
 
 /**
  * Retain an existing terminal for a window without activating its Agent or taking input control.
@@ -396,13 +426,12 @@ Host service backing the generated `ctx.remote.workspace` namespace.
 
 /**
  * Stream a complete Workspace baseline followed by ordered increments. A
- * scoped caller receives only the Workspaces inside the directories it owns,
- * and a non-owner receives only what `allows()` admits. When a delivered
- * Workspace is no longer admitted at its next change or the next order
- * change, the stream sends a `replace` frame with the complete filtered state
- * instead of a `remove`, because a Client never resurrects a removed
- * Workspace; a `remove` frame reports a deletion and reaches only a Client
- * that received that Workspace.
+ * non-owner receives only the Workspaces and Sessions `allows()` admits.
+ * When a delivered Workspace is no longer admitted at its next change or
+ * the next order change, the stream sends a `replace` frame with the
+ * complete filtered state instead of a `remove`, because a Client never
+ * resurrects a removed Workspace; a `remove` frame reports a deletion and
+ * reaches only a Client that received that Workspace.
  * @param signal - generation cancellation.
  * @returns baseline followed by ordered Workspace increments.
  */
@@ -455,6 +484,22 @@ Host Remote file reads and workspace directory observations over the composed fi
  * @returns the directory's children in the backend's stable name order, bounded by the entry cap.
  */
 @Remote async list(workspaceFileScope: WorkspaceFileScope, path: string, signal: AbortSignal): Promise<WorkspaceDirectoryListing>
+
+/**
+ * Search files and their inferred ancestor directories with packaged ripgrep.
+ * Native ignore rules apply unless disabled; VCS metadata, symlinks and empty
+ * directories are absent. Within the bounded set of listed files, matches
+ * sort by depth, then workspace-relative path.
+ * @param workspaceFileScope - header-derived workspace root for the Session identity on the wire.
+ * @param request - the query, literal exclusions, and hidden/ignore switches.
+ * @param signal - caller cancellation, forwarded to the subprocess; rejection preserves its reason.
+ * @returns matches capped by search.maxResults; incomplete marks excess rg files or exit 2.
+ * @throws RemoteError `gateway/bad-request`: the query is blank.
+ * @throws RemoteError `workspace-file/not-found`: the workspace root does not exist.
+ * @throws RemoteError `workspace-file/not-directory`: the workspace root is not a directory.
+ * @throws RemoteError `workspace-file/search-failed`: subprocess is missing, rg cannot launch or execute, or the search times out.
+ */
+@Remote async search( workspaceFileScope: WorkspaceFileScope, request: WorkspaceFileSearchRequest, signal: AbortSignal, ): Promise<WorkspaceFileSearchResult>
 
 /**
  * Watch one file or a directory's direct entries in the Session's filesystem.
@@ -553,7 +598,7 @@ insertBefore(id: WorkspaceId, beforeId?: WorkspaceId): Promise<readonly Workspac
  * resolves without writing, asking, or stopping.
  * @param sessionId - The session to archive.
  * @param options - Whether running work is stopped instead of refusing.
- * @returns resolution after durability and, with `stopActivity`, after every stop request was issued.
+ * @returns resolution after durability, any stop requests, and follow-up admission.
  */
 archiveSession(sessionId: SessionId, options: ArchiveSessionOptions = {}): Promise<void>
 
@@ -628,37 +673,23 @@ Ask the composed providers what still runs for a session before it is archived. 
 
 Source: [`packages/workspace/workspace/src/index.ts`](../../packages/workspace/workspace/src/index.ts)
 
-<a id="workspacesession-archived--emit"></a>
+<a id="workspacesession-archived--parallel"></a>
 
-#### `workspace/session-archived` — emit
+#### `workspace/session-archived` — parallel
 
-One session was archived durably.
-
-Archiving is a registry flag, not a lifecycle: this registry never touches a session's log or its Agent, and the session stays readable. The announcement exists so whoever owns those resources can give them back, which is what makes archiving a way to stop paying for a session rather than only a way to hide it. A listener must therefore tolerate the session being read or resumed again immediately afterwards.
-
-It follows both the durable write and any `stopActivity` request, so a listener that releases an Agent never races a stop that is still settling that same session.
+Admit optional follow-up work after durable archival and any stop requests. Dispatched inside the registry's write queue: a listener registers its work and returns, and runs the work and any unbounded I/O afterwards. Listener failures are logged without undoing archival. Listeners own and drain their background work.
 
 ```ts cordis-catalog
 /**
- * One session was archived durably.
- *
- * Archiving is a registry flag, not a lifecycle: this registry never
- * touches a session's log or its Agent, and the session stays readable.
- * The announcement exists so whoever owns those resources can give them
- * back, which is what makes archiving a way to stop paying for a session
- * rather than only a way to hide it. A listener must therefore tolerate the
- * session being read or resumed again immediately afterwards.
- *
- * It follows both the durable write and any `stopActivity` request, so a
- * listener that releases an Agent never races a stop that is still
- * settling that same session.
- * @param sessionId - the archived session.
- * @mode emit
+ * Admit optional follow-up work after durable archival and any stop requests.
+ * Dispatched inside the registry's write queue: a listener registers its work
+ * and returns, and runs the work and any unbounded I/O afterwards. Listener
+ * failures are logged without undoing archival. Listeners own and drain their background work.
+ * @param request - newly archived Session; repeated archive requests do not dispatch.
+ * @mode parallel
  */
-'workspace/session-archived'(sessionId: SessionId): void
+'workspace/session-archived'(request: SessionActivityRequest): Promise<void> | void
 ```
-
-Types: [SessionId](core.md)
 
 Source: [`packages/workspace/workspace/src/index.ts`](../../packages/workspace/workspace/src/index.ts)
 
@@ -684,6 +715,24 @@ Stop a session's running work because the caller archived it with `stopActivity`
  * @mode parallel
  */
 'workspace/session-stop'(request: SessionActivityRequest): Promise<void> | void
+```
+
+Source: [`packages/workspace/workspace/src/index.ts`](../../packages/workspace/workspace/src/index.ts)
+
+<a id="workspacesession-unarchiving--parallel"></a>
+
+#### `workspace/session-unarchiving` — parallel
+
+Cancel or settle archive follow-up work before making a Session available again. A rejection retains the archived state.
+
+```ts cordis-catalog
+/**
+ * Cancel or settle archive follow-up work before making a Session available again.
+ * A rejection retains the archived state.
+ * @param request - Session about to leave the archive set.
+ * @mode parallel
+ */
+'workspace/session-unarchiving'(request: SessionActivityRequest): Promise<void> | void
 ```
 
 Source: [`packages/workspace/workspace/src/index.ts`](../../packages/workspace/workspace/src/index.ts)

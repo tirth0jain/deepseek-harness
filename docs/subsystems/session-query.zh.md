@@ -390,18 +390,14 @@ Exact reads, filters, and traces are backend-independent concrete behavior. A ba
 observeSession( sessionId: SessionId, options: SessionObservationOptions = {}, ): Promise<SessionObservation>
 
 /**
- * Drop one Session's retained cold preparation, if it has one.
- *
- * The observation cache is what keeps a Session this process has only read
- * resident — one fully materialized event graph per prepared id — so this is
- * how a caller that has put a Session away stops paying for it. The next
- * observation re-reads persistence, which is a latency cost and not a
- * correctness one. An entry an active lease still holds is left to that
- * lease, so a Session being read right now is never dropped mid-read.
- * @param sessionId - Session whose retained preparation should be dropped.
- * @returns whether a retained preparation was dropped.
+ * Inspect domain-owned state without attaching or resuming a cold Session.
+ * The getter runs synchronously after preparation and must not mutate or retain the Session.
+ * @param sessionId - logical Session identity.
+ * @param read - domain getter returning detached data.
+ * @param signal - preparation cancellation.
+ * @returns the getter's value at the current live or prepared cut.
  */
-releaseSession(sessionId: SessionId): boolean
+inspectSession<T>(sessionId: SessionId, read: (session: Session) => T, signal?: AbortSignal): Promise<T>
 
 /**
  * Search the live-preferred logical corpus and group by session.
@@ -519,7 +515,7 @@ async traceEvent(request: SessionEventTraceRequest, signal?: AbortSignal): Promi
 async readEvent(request: SessionEventReadRequest, signal?: AbortSignal): Promise<SessionEventWindow>
 ```
 
-Types: [SessionId](core.zh.md) · [SessionTitleSnapshot](session-title.zh.md)
+Types: [Session](session.zh.md) · [SessionId](core.zh.md) · [SessionTitleSnapshot](session-title.zh.md)
 
 Source: [`packages/session-query/session-query/src/index.ts`](../../packages/session-query/session-query/src/index.ts)
 <!-- END GENERATED cordis-surface -->
