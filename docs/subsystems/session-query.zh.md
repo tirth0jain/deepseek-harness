@@ -382,36 +382,19 @@ Exact reads, filters, and traces are backend-independent concrete behavior. A ba
 
 ```ts cordis-catalog
 /**
+ * Read the metadata that summarizes one live or prepared Session in a Session list.
+ * @param session - live or prepared Session to summarize.
+ * @returns whether the Session has no turn, and its latest human-authored prompt time.
+ */
+getListMetadata(session: Session): SessionListMetadata
+
+/**
  * Observe one exact live or prepared Session without a persistence listing preflight.
  * @param sessionId - logical Session identity.
  * @param options - cancellation and projection selection for this read.
  * @returns a caller-owned observation lease.
  */
 observeSession( sessionId: SessionId, options: SessionObservationOptions = {}, ): Promise<SessionObservation>
-
-/**
- * Drop one Session's retained cold preparation, if it has one.
- *
- * The observation cache is what keeps a Session this process has only read
- * resident — one fully materialized event graph per prepared id — so this is
- * how a caller that has put a Session away stops paying for it. The next
- * observation re-reads persistence, which is a latency cost and not a
- * correctness one. An entry an active lease still holds is left to that
- * lease, so a Session being read right now is never dropped mid-read.
- * @param sessionId - Session whose retained preparation should be dropped.
- * @returns whether a retained preparation was dropped.
- */
-releaseSession(sessionId: SessionId): boolean
-
-/**
- * Inspect domain-owned state without attaching or resuming a cold Session.
- * The getter runs synchronously after preparation and must not mutate or retain the Session.
- * @param sessionId - logical Session identity.
- * @param read - domain getter returning detached data.
- * @param signal - preparation cancellation.
- * @returns the getter's value at the current live or prepared cut.
- */
-inspectSession<T>(sessionId: SessionId, read: (session: Session) => T, signal?: AbortSignal): Promise<T>
 
 /**
  * Search the live-preferred logical corpus and group by session.
