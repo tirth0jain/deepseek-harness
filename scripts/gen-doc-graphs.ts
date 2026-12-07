@@ -520,13 +520,6 @@ const SERVICE_ROLES: ServiceRole[] = [
     note: 'Resolves a caller identity into the path visibility the Session and Workspace Remotes enforce.',
   },
   {
-    key: 'sessionFileReferences',
-    pkg: 'api-session-controller',
-    title: 'Session-addressed file-reference Remote adapter',
-    mode: 'core',
-    note: 'Delegates file-reference discovery through the Session Controller\'s established Agent lookup policy.',
-  },
-  {
     key: 'sessionSkillCatalog',
     pkg: 'api-session-controller',
     title: 'Session-addressed skill Remote adapter',
