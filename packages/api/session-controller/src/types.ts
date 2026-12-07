@@ -6,7 +6,7 @@ import type {
 } from '@deepseek-ai/dsh-attachment'
 import type { Branded } from '@deepseek-ai/dsh-brand'
 import type { LlmAttemptId, MessageId } from '@deepseek-ai/dsh-llm/types'
-import type { LlmModelBadge, LlmModelCost, TextBlock } from '@deepseek-ai/dsh-llm'
+import type { TextBlock } from '@deepseek-ai/dsh-llm'
 import type { SessionId, SessionOrigin, SessionSeq, SessionSeqCursor } from '@deepseek-ai/dsh-session/types'
 import type { SessionProjectionMap, SessionProjectionSummaryExcluded, SessionProjectionSummaryValues } from '@deepseek-ai/dsh-session-projection/types'
 import type { Principal } from '@deepseek-ai/dsh-typert-protocol'
@@ -85,57 +85,6 @@ export interface ModelSelection {
   readonly reasoningEffort?: string
 }
 
-/** One adapter-owned reasoning effort for an exact model route. */
-export interface ModelReasoningEffort {
-  readonly id: string
-  readonly name: string
-  readonly description?: string
-}
-
-/** Selectable reasoning metadata for one exact model route. */
-export interface ModelReasoning {
-  readonly efforts: readonly ModelReasoningEffort[]
-  readonly defaultEffort?: string
-}
-
-/** One model displayed inside its provider group. */
-export interface ModelCatalogModel {
-  readonly id: string
-  readonly name: string
-  readonly description?: string
-  readonly reasoning?: ModelReasoning
-  /**
-   * Published list price for this exact route, USD per million tokens, when
-   * the adapter knows one. Selectors read it to estimate spend; nothing bills
-   * against it.
-   */
-  readonly cost?: LlmModelCost
-  /** Provider-authored label shown beside the name; display data only. */
-  readonly badge?: LlmModelBadge
-}
-
-/** One provider and its successfully loaded model catalog. */
-export interface ModelProviderGroup {
-  readonly id: string
-  readonly name: string
-  readonly models: readonly ModelCatalogModel[]
-}
-
-/** One provider whose model catalog lookup failed. */
-export interface ModelCatalogFailure {
-  readonly id: string
-  readonly name: string
-  readonly message: string
-}
-
-/** Host-generation model catalog and the default used by unconfigured Sessions. */
-export interface ModelCatalog {
-  readonly default: ModelSelection
-  /** Provider routes with at least one currently available catalog model. */
-  readonly routableProviders: readonly string[]
-  readonly groups: readonly ModelProviderGroup[]
-  readonly failures: readonly ModelCatalogFailure[]
-}
 
 /** One client-requested mutation of a still-pending queue item. */
 export type QueueAction =
@@ -438,19 +387,6 @@ export interface SessionCancelValue {
 /** Client-minted prompt identity used to reconcile optimistic and durable messages. */
 export type SessionRequestId = Branded<'session-request-id'>
 
-/**
- * Producer-owned source of the opening message a handoff writes into the
- * continuation: harness text, not something either party said.
- *
- * The retired `plugin` wrapper no longer exists in this generation, so a
- * producer names its own kind; the summary is the one-line account the
- * transcript renders.
- */
-export interface HandoffMessageSource {
-  readonly kind: 'handoff'
-  readonly summary: string
-}
-
 declare module '@deepseek-ai/dsh-llm' {
   interface MessageSourceMap {
     /**
@@ -461,8 +397,6 @@ declare module '@deepseek-ai/dsh-llm' {
     'user-rpc': { kind: 'user'; rpcId: SessionRequestId; clientTimeZone?: string; principal?: Principal }
     /** Empty retry user message with browser prompt correlation and caller metadata. */
     'retry-rpc': { kind: 'retry'; rpcId: SessionRequestId; clientTimeZone?: string; principal?: Principal }
-    /** The opening message of a continued Session. */
-    'handoff': HandoffMessageSource
   }
 }
 

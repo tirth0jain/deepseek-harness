@@ -1,6 +1,6 @@
 import { randomUUID } from '@deepseek-ai/dsh-util-crypto'
 import { describe, expect, it, vi } from 'vitest'
-import { SessionId } from '@deepseek-ai/dsh-session'
+import { SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
 import type {
   ISessions,
   SessionFace,
@@ -33,6 +33,7 @@ function fixture(running = false) {
     loadingOlder: false,
     historyLoadStatus: 'idle',
     historyWasPartial: false,
+    baseSeq: SessionSeq(0),
     promptError: null,
     blank: false,
     lastAgentError: null,
@@ -54,6 +55,8 @@ function fixture(running = false) {
     loadOlder: vi.fn(),
     consumeOlder: vi.fn(),
     loadThrough: vi.fn(),
+    composerDraft: vi.fn(),
+    setComposerDraft: vi.fn(),
     command: vi.fn(),
   }
   const binding = { session }

@@ -372,7 +372,7 @@ describe('ui-workspace apply', () => {
     const b = await bench()
     onTestFinished(() => b.ctx.fiber.dispose())
     declare(b.slots, 'sidebar.workspaces', 'shell.overlay')
-    await b.ctx.plugin({ inject: [...inject], apply }).await()
+    await b.ctx.plugin({ inject: [...inject], apply }, syncedConfig({ recentViewLimit: 10 })).await()
     const sessionId = sid('handoff-row')
     const target = { kind: 'session' as const, value: { sessionId, displayTitle: 'handoff-row' } }
     const items = (): { id: string; disabled?: boolean | undefined }[] => {
@@ -757,7 +757,7 @@ describe('ui-workspace apply', () => {
   it('routes handoff through the navigation service and reports a refusal into the notice entry', async () => {
     const b = await bench()
     declare(b.slots, 'sidebar.workspaces', 'shell.overlay')
-    await b.ctx.plugin({ inject: [...inject], apply }).await()
+    await b.ctx.plugin({ inject: [...inject], apply }, syncedConfig({ recentViewLimit: 10 })).await()
 
     // The handoff row drives the navigation service, which condenses the
     // source, opens the continuation, and leaves the source archived.

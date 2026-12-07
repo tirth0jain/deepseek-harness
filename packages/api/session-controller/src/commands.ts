@@ -19,8 +19,8 @@ import {
   type ReasoningEffortId, assistantStreamChunks, createUserMessage, freezeMessage,
 } from '@deepseek-ai/dsh-llm'
 import type { ContentBlock, MessageId, Message, MessageSource } from '@deepseek-ai/dsh-llm'
+import type { MessageSourceMap } from '@deepseek-ai/dsh-llm'
 import { boundContextSummary } from '@deepseek-ai/dsh-llm'
-import { buildForkSeed } from '@deepseek-ai/dsh-session/fork'
 import { SessionLogOffset, SessionSeq } from '@deepseek-ai/dsh-session'
 import type { Session, SessionEvent, SessionHeader, SessionId, UserMessage } from '@deepseek-ai/dsh-session'
 import { SessionQueryError, type SessionObservation } from '@deepseek-ai/dsh-session-query'
@@ -50,7 +50,6 @@ import type {
   SessionForkRequest,
   SessionForkValue,
   SessionPromptRequest,
-  HandoffMessageSource,
   SessionHandoffRequest,
   SessionHandoffValue,
   SessionPromptValue,
@@ -319,7 +318,6 @@ export class SessionCommandController {
         at: boundary,
         meta: {
           ...(sourceCwd === undefined ? {} : { cwd: sourceCwd }),
-          isSeeded: true,
           // A side conversation records its source so the source can list its side conversations.
           ...(request.origin === 'side' ? { origin: request.origin, parentSession: request.sessionId } : {}),
           ...(composition.agentPreset === undefined
@@ -420,7 +418,6 @@ export class SessionCommandController {
         meta: {
           ...(sourceCwd === undefined ? {} : { cwd: sourceCwd }),
           parentSession: source.header.id,
-          isSeeded: false,
           ...(composition.agentPreset === undefined
             ? {}
             : { agentPreset: composition.agentPreset }),
@@ -1137,7 +1134,7 @@ function carriedHistory(conversation: readonly Message[]): ContentBlock[] {
  * for a display distinction, so the existing one carries it.
  * @returns the immutable message source for the carried history.
  */
-function handoffSource(): HandoffMessageSource {
+function handoffSource(): MessageSourceMap['handoff'] {
   return Object.freeze({
     kind: 'handoff',
     summary: boundContextSummary('Continued from an earlier conversation; its condensed history follows.'),

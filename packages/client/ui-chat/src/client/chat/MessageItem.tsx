@@ -6,7 +6,7 @@ import type { UserTextFacts } from '@deepseek-ai/dsh-client-ui-conversation/clie
 import {
   DisclosureRow, fileExtension, FileTypeIcon, fileSizeText, IconBranchOutlineRegular, IconDownloadOutlineRegular,
   IconWarningOutlineRegular, IconWifiOffOutlineRegular, IconWifiOutlineRegular, InspectButton,
-  JsonBlock, StateDot, TextShimmer,
+  JsonBlock, StateDot,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type {
   ChatNodeOwnerProps, ChatNodeViewProps, ChatViewSlotProps, UserContentAttachment, UserContentData, UserContentInput,

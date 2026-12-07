@@ -104,7 +104,7 @@ describe('summary blank = conversation not started', () => {
 
   it('a continuation\'s injected history clears blank with no turn to clear it', async () => {
     const { ctx, remote, attach } = await harness()
-    const session = ctx.sessions.create()
+    const session = await createLiveSession(ctx, { id: brandString<SessionId>('handoff-continuation') })
     await attach(session)
     expect(await listBlank(remote, session.id)).toBe(true)
 
@@ -125,7 +125,7 @@ describe('summary blank = conversation not started', () => {
 
   it('a pending message that carries no continued history keeps the session blank', async () => {
     const { ctx, remote, attach } = await harness()
-    const session = ctx.sessions.create()
+    const session = await createLiveSession(ctx, { id: brandString<SessionId>('no-continued-history') })
     await attach(session)
 
     session.append('agent/inbox/spliced', {

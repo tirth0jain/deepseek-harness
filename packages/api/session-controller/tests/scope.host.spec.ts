@@ -13,8 +13,9 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import AgentRegistry from '@deepseek-ai/dsh-agent'
-import SessionStore, { SESSION_FORMAT_VERSION, SessionId } from '@deepseek-ai/dsh-session'
-import type { SessionHeader } from '@deepseek-ai/dsh-session'
+import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { SessionId } from '@deepseek-ai/dsh-session'
+import SessionStore from '@deepseek-ai/dsh-session-store'
 import { apply as applyScope, type SessionScopeConfig } from '@deepseek-ai/dsh-session-scope'
 import type { PeerScope } from '@deepseek-ai/dsh-typert-protocol'
 import SessionController from '../src/index.ts'
@@ -66,14 +67,7 @@ async function harness() {
     cwd: root,
   })
   const id = SessionId('punit-session')
-  const header: SessionHeader = {
-    version: SESSION_FORMAT_VERSION,
-    id,
-    createdAt: 1,
-    cwd: punit,
-    isSeeded: false,
-  }
-  const session = ctx.sessions.create(id, { meta: header })
+  const session = await createLiveSession(ctx, { id, meta: { cwd: punit, createdAt: 1 } })
   return { ctx, controller, root, session, id }
 }
 

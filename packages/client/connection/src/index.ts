@@ -126,11 +126,6 @@ export function apply(ctx: Context, config?: ConnectionConfig): void {
     console.warn('client-connection: browser authentication is off; every request the /api trust fence admits is authorized')
   }
   assertImageBodyCapacity(ctx, maxRequestBodyBytes)
-  if (!browserAuth) {
-    // Turning authentication off is a deliberate deployment choice, but silence
-    // would make it indistinguishable from a mistake: state the consequence once.
-    console.warn('client-connection: browser authentication is off; every request the /api trust fence admits is authorized')
-  }
   new ConnectionAuthentication(ctx)
   const connection = new HostConnectionService(ctx, trustedHosts, { browserAuth })
   ctx.inject(['connection.authentication'], (connectionCtx) => {

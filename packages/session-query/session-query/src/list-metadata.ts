@@ -2,6 +2,9 @@
 
 import type { SessionEvent } from '@deepseek-ai/dsh-session'
 import type { ProjectionDefinition } from '@deepseek-ai/dsh-session-projection'
+// Type-only: merges the agent/inbox/spliced member into SessionEventMap, which
+// is what a handoff continuation's opening history is logged as.
+import type {} from '@deepseek-ai/dsh-agent'
 import { z } from 'zod'
 import type { SessionListMetadata } from './types.ts'
 

@@ -22,11 +22,17 @@ afterEach(cleanup)
 
 type NoticeProps = Parameters<typeof HandoffNotice>[0]
 const unusedHook = (): never => { throw new Error('The handoff notice consumes no global hook') }
+const unusedDocumentPortal = (): never => { throw new Error('The handoff notice renders no portal') }
+const unusedDocumentViewport = (): never => { throw new Error('The handoff notice reads no viewport') }
 const standard: Omit<NoticeProps, 'useHandoffFailures' | 'dismissHandoffFailure' | 't'> = {
   useSessions: unusedHook, useSessionStatus: unusedHook, useSessionRetainInfo: unusedHook, usePanelInfo: unusedHook,
   useWorkspaces: unusedHook, useResource: unusedHook,
   useRemoteAccess: unusedHook, useSessionAccess: unusedHook, useWorkspaceAccess: unusedHook,
   useContextMenu: unusedHook,
+  // The overlay seat carries the renderer, theme, and responsive standard props
+  // even when a component reads none of them.
+  useDocumentPortal: unusedDocumentPortal, useDocumentViewport: unusedDocumentViewport,
+  useTheme: unusedHook, useMediaQuery: unusedHook, useMobile: unusedHook,
 }
 
 /** The refusal the Host actually throws, through the wrapper the client throws. */

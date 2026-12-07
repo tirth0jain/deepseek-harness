@@ -16,7 +16,9 @@ import { Context } from '@deepseek-ai/cordis'
 import AgentRegistry from '@deepseek-ai/dsh-agent'
 import type { Agent, CreateAgentOptions } from '@deepseek-ai/dsh-agent'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import SessionStore, { SessionId } from '@deepseek-ai/dsh-session'
+import { SessionId } from '@deepseek-ai/dsh-session'
+import SessionStore from '@deepseek-ai/dsh-session-store'
+import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
 import type { UserMessage } from '@deepseek-ai/dsh-session'
 import { describe, expect, it, vi } from 'vitest'
 import { ApiSessionAgentController } from '../src/agent.ts'
@@ -58,7 +60,7 @@ describe('Session handoff seeding', () => {
       execute: () => Promise.resolve({ result: { kind: 'success', text: '' } }),
     } as never)
 
-    const source = ctx.sessions.create(SessionId('handoff-source'), { meta: { cwd: '/work' } })
+    const source = await createLiveSession(ctx, { id: SessionId('handoff-source'), meta: { cwd: '/work' } })
     source.append('turn/start', { turn: 1 })
     source.append('user/message', createUserMessage({
       content: [{ type: 'text', text: 'earlier work' }], source: { kind: 'user' },
@@ -71,7 +73,10 @@ describe('Session handoff seeding', () => {
 
     const steer = vi.fn()
     const createOwned = vi.fn(async (options: CreateAgentOptions) => {
-      ctx.sessions.create(options.sessionId, options.meta === undefined ? {} : { meta: options.meta })
+      await createLiveSession(ctx, {
+        id: options.sessionId,
+        ...options.meta === undefined ? {} : { meta: options.meta },
+      })
       return { id: options.sessionId, steer } as Partial<Agent> as Agent
     })
     const controller = new SessionCommandController(ctx, controllerAgents({

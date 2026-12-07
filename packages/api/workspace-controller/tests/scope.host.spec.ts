@@ -12,7 +12,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
-import SessionStore, { SessionId } from '@deepseek-ai/dsh-session'
+import { createLiveSession } from '@deepseek-ai/dsh-agent-loop-testkit'
+import { SessionId } from '@deepseek-ai/dsh-session'
+import SessionStore from '@deepseek-ai/dsh-session-store'
 import { apply as applyScope, type SessionScopeConfig } from '@deepseek-ai/dsh-session-scope'
 import Storage from '@deepseek-ai/dsh-storage'
 import { DomainFacility } from '@deepseek-ai/dsh-storage-domain'
@@ -76,7 +78,7 @@ async function harness() {
   const controller = new WorkspaceController(ctx, { documentsDirectory: root })
   const punitWorkspace = await controller.create({ path: punit })
   const tirthWorkspace = await controller.create({ path: tirth })
-  const session = ctx.sessions.create(SessionId('punit-session'), { meta: { cwd: punit } })
+  const session = await createLiveSession(ctx, { id: SessionId('punit-session'), meta: { cwd: punit } })
   await ctx.workspaceRegistry.get(punitWorkspace.workspace.workspaceId)
     ?.attachSession(session.id)
 
@@ -153,7 +155,7 @@ describe('WorkspaceController under a scoped caller', () => {
 
   it('reports another account\'s Session as missing for archive and pin', async () => {
     const { ctx, tirthWorkspace, tirth } = await harness()
-    const tirthSession = ctx.sessions.create(SessionId('tirth-session'), { meta: { cwd: tirth } })
+    const tirthSession = await createLiveSession(ctx, { id: SessionId('tirth-session'), meta: { cwd: tirth } })
     await ctx.workspaceRegistry.get(tirthWorkspace.workspace.workspaceId)
       ?.attachSession(tirthSession.id)
     const punit = as(ctx, PUNIT)

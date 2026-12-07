@@ -136,7 +136,7 @@ describe('Host home in Tool rows', () => {
     for (const summary of summaries()) expect(summary).toContain('/home/u/notes-')
     expect(registered.filter(name => name === 'connection/reset')).toEqual([])
 
-    runtime.remote.$host = { home: '/home/u', isLoopback: true }
+    runtime.remote.$host = { home: '/home/u', isLoopback: true, canWriteSettings: true }
     runtime.ctx.emit('connection/reset')
     await waitFor(() => {
       for (const summary of summaries()) expect(summary).toMatch(/~\/notes-\d\.md/)

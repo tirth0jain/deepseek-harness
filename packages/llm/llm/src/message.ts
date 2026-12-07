@@ -137,6 +137,12 @@ export interface MessageSourceMap {
   model: ModelMessageSource
   tool: ToolMessageSource
   'system-prompt': SystemPromptMessageSource
+  /**
+   * Producer-owned opening message a handoff writes into a continuation:
+   * harness text, not something either party said. A producer names its own
+   * kind; the summary is the one-line account the transcript renders.
+   */
+  handoff: { kind: 'handoff'; summary: string }
 }
 
 /**

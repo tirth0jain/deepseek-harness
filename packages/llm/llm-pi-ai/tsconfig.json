@@ -51,8 +51,10 @@
       "path": "../../settings/settings"
     },
     {
-      "path": "../../boot/app-boot",
       "path": "../../host/webserver"
+    },
+    {
+      "path": "../../boot/app-boot"
     }
   ]
 }

@@ -126,6 +126,11 @@ export interface ClientTransportHooks {
 interface ClientTransportGlobal {
   __DSH_TRANSPORT__?: ClientTransportHooks
   __DSH_CONNECTION_RECOVERY__?: unknown
+  /**
+   * Host-authored trusted authorities, read once at plugin apply. Judged entry
+   * by entry: anything that is not a usable authority is dropped.
+   */
+  __DSH_TRUSTED_HOSTS__?: unknown
 }
 
 /**

@@ -1,4 +1,5 @@
 import TypertRegistry from '@deepseek-ai/dsh-typert-registry'
+import { brandString } from '@deepseek-ai/dsh-brand'
 import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
 import { RemoteError } from '@deepseek-ai/dsh-typert-protocol'
 import { Context } from '@deepseek-ai/cordis'
@@ -8,8 +9,9 @@ import { AttachmentError, AttachmentId } from '@deepseek-ai/dsh-attachment'
 import type { FileAttachmentRef, ImageAttachmentRef } from '@deepseek-ai/dsh-attachment'
 import { createUserMessage, MessageId } from '@deepseek-ai/dsh-llm'
 import type { ContextFormed } from '@deepseek-ai/dsh-llm'
+import type { SessionId } from '@deepseek-ai/dsh-session'
 import {
-  SESSION_FORMAT_VERSION, type SessionId, SessionLogOffset, SessionSeq,
+  SESSION_FORMAT_VERSION, SessionLogOffset, SessionSeq,
 } from '@deepseek-ai/dsh-session'
 import SessionStore from '@deepseek-ai/dsh-session-store'
 import type { SessionEvent, SessionHeader, UserMessage } from '@deepseek-ai/dsh-session'
@@ -352,7 +354,7 @@ async function persistedController(
 ): Promise<{ ctx: Context; controller: SessionCommandController; sessionId: SessionId }> {
   const ctx = new Context()
   await ctx.plugin(SessionStore)
-  const sessionId = SessionId('cold-attachment')
+  const sessionId = brandString<SessionId>('cold-attachment')
   const meta: SessionHeader = {
     version: SESSION_FORMAT_VERSION,
     id: sessionId,
@@ -545,7 +547,7 @@ describe('Session attachment download', () => {
       ref: imageRef('unused'), data: Uint8Array.of(1),
     }))
     await expect(controller.downloadAttachment({
-      sessionId: SessionId('missing'), attachmentId: AttachmentId('att'),
+      sessionId: brandString<SessionId>('missing'), attachmentId: AttachmentId('att'),
     }, signal)).rejects.toMatchObject({ code: 'session/not-found' })
     await ctx.fiber.dispose()
   })

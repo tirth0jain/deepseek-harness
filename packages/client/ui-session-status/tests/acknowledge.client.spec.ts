@@ -37,7 +37,7 @@ function harness({ manual = false, completedTurn = 1, selected = true, ready = t
   const lifecycle = createSnapshotStore<SessionFixtureSnapshot>({
     sessionId: id, pendingSubmissions: [], running: false, subagent: null, removed: false,
     openState: 'open', openError: null, hasMore: false, loadingOlder: false, promptError: null,
-    historyLoadStatus: 'idle', historyWasPartial: false,
+    historyLoadStatus: 'idle', historyWasPartial: false, baseSeq: SessionSeq(0),
     blank: false, lastAgentError: null, promptAttempted: false, awaitingFirstTurn: false,
   }, { flush: 'sync' })
   const session = new FixtureSession(id, lifecycle, {})

@@ -30,8 +30,6 @@ import { SessionMediaReferences } from './media-references.ts'
 import { ArchivedSessionGate } from './archived-session-gate.ts'
 import { addressId } from './history.ts'
 import type {
-  ModelCatalog,
-  SessionWorkspacePathApplication,
   SessionAttachmentDownload,
   SessionAttachmentDownloadRequest,
   SessionAttachmentRequest,

@@ -13,6 +13,13 @@ export interface ConnectionConfig {
    * an entry here. A non-canonical or non-bare authority fails plugin load.
    */
   trustedHosts?: string[]
+  /**
+   * Run this deployment's own browser authentication. Default: `true`. A
+   * deployment fronted by an authenticating proxy sets `false`: the secret-free
+   * owner mounts instead of the signer, so every visitor the `/api` trust fence
+   * admits is already authorized upstream.
+   */
+  browserAuth?: boolean
   /** Maximum buffered JSON body for every `/api` request. Default: 300 MiB. */
   maxRequestBodyBytes?: number
 }

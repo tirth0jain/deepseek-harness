@@ -1,7 +1,7 @@
 /** A refused handoff stays readable after the row it was clicked from re-renders. */
 
 import type { ReactNode } from 'react'
-import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
+import type { HostObservable, InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 // Type-only: pulls the 'shell.overlay' declaration (a list slot) this renders in.
 import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
 import type { HandoffFailure } from './handoff-notice.ts'

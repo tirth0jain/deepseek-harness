@@ -11,7 +11,6 @@
 import { Context } from '@deepseek-ai/cordis'
 import { describe, expect, it } from 'vitest'
 import type { PeerScope } from '@deepseek-ai/dsh-typert-protocol'
-import type { BrowserAuth } from '../src/browser-auth.ts'
 import type { RequestIdentityResolver } from '../src/rpc.ts'
 import { HostConnectionService } from '../src/rpc-host.ts'
 
@@ -24,7 +23,7 @@ async function mounted(): Promise<{
   const ctx = new Context()
   const fiber = ctx.plugin((pluginCtx) => {
     // Browser authentication is off in this deployment; the fence still runs.
-    new HostConnectionService(pluginCtx, [], { isAuthenticated: () => true } as unknown as BrowserAuth)
+    new HostConnectionService(pluginCtx, [], { browserAuth: false })
   })
   await fiber.await()
   return {

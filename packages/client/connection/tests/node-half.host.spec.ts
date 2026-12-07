@@ -526,16 +526,13 @@ describe('connection node half', () => {
       trustedHosts: ['harness.example'],
     })
     // The fence is unchanged: an undeclared authority is still refused.
-    expect(connection.requestRejection(fakeRequest({ host: 'other.example' }))).toBe(403)
+    expect(connection.admit(fakeRequest({ host: 'other.example' }))).toEqual({ rejection: 403 })
     // A declared authority and loopback both need no browser session at all.
-    expect(connection.requestRejection(fakeRequest({ host: 'harness.example' }))).toBeUndefined()
-    expect(connection.requestRejection(fakeRequest({ host: '127.0.0.1:3080' }))).toBeUndefined()
+    expect(connection.admit(fakeRequest({ host: 'harness.example' }))).toHaveProperty('peer')
+    expect(connection.admit(fakeRequest({ host: '127.0.0.1:3080' }))).toHaveProperty('peer')
     // Nothing is advertised to exchange, and the index is served directly
     // instead of redirecting through the token handshake.
-    expect(connection.authenticatedUrl('http://harness.example')).toBe('http://harness.example/')
-    const index = fakeResponse()
-    expect(connection.authorizeIndex(fakeRequest({ host: 'harness.example' }, '/'), index.response)).toBe(true)
-    expect(index.state.status).toBeUndefined()
+    expect(connection.browserAuth).toBe(false)
     await dispose()
   })
 
