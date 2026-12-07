@@ -9,9 +9,9 @@ import { memo, useCallback, useMemo, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import {
   IconDatabaseOutlineRegular, IconDownloadOutlineRegular, IconGaugeOutlineRegular, IconLoadingOutlineRegular, Tooltip,
-} from '@deepseek-ai/dsh-client-ui-primitives'
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { UseProjection } from '@deepseek-ai/dsh-api-session-controller/client'
-import type { InjectFace, SnapshotSelectorHook } from '@deepseek-ai/dsh-client-ui-slots'
+import type { InjectFace, SnapshotSelectorHook } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { SessionSnapshotSelector } from '@deepseek-ai/dsh-client-ui-session/client'
 import type { SessionSeq } from '@deepseek-ai/dsh-session/types'
 // Type-only: merges the sessionStats key into SessionProjectionMap for useProjection.

@@ -16,7 +16,6 @@
     "src/commands.ts",
     "src/composer-draft.ts",
     "src/control.ts",
-    "src/file-references.ts",
     "src/history.ts",
     "src/history/controller.ts",
     "src/history/listener.ts",
@@ -56,6 +55,9 @@
       "path": "../../core/session"
     },
     {
+      "path": "../../core/session-store"
+    },
+    {
       "path": "../../identity/session-scope"
     },
     {
@@ -84,9 +86,6 @@
     },
     {
       "path": "../../util/deque"
-    },
-    {
-      "path": "../../util/native-command"
     },
     {
       "path": "../../preset/agent-preset-registry"

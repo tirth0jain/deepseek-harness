@@ -8,16 +8,17 @@
  * (`FileNavigator`).
  */
 import { selectSessionDirectory } from '@deepseek-ai/dsh-api-session-controller/client/directories'
+import { resolveWorkspacePath } from '@deepseek-ai/dsh-util-workspace-path'
 import { useCallback, useEffect } from 'react'
 import type { ReactNode } from 'react'
 import type {} from '@deepseek-ai/dsh-client-ui-context-menu/client'
 import type {
   InjectFace, PropsLocale, PropsRenderFactories, PropsRenderSlots, PropsRuntime, PropsStore,
-} from '@deepseek-ai/dsh-client-ui-slots'
+} from '@deepseek-ai/dsh-client-ui-slots/client'
 import {
   IconDownloadOutlineRegular, IconPauseOutlineRegular, IconPlayOutlineRegular, IconRefreshOutlineRegular,
   IconSearchOutlineRegular, PathLabel, Tooltip,
-} from '@deepseek-ai/dsh-client-ui-primitives'
+} from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { FilesInjected } from './face.ts'
 import type {} from './FileNavigator.tsx'
 import type { TranslateNS } from '@deepseek-ai/dsh-client-locale/client'
@@ -94,7 +95,7 @@ export function FileSaveAccessory({ entry, t }: {
  */
 export function FilesBody(props: FilesBodyProps): ReactNode {
   const {
-    useTabInfo, sessionId, useSessions, useStore, actions, refresh, focus, placeBeside,
+    useTabInfo, sessionId, useSessions, useStore, actions, refresh, focus, placeBeside, reveal,
     setAutoRefresh, renderSlot, renderFactorySlot, t, useContextMenu,
   } = props
   const { tab, panel } = useTabInfo()
@@ -108,6 +109,13 @@ export function FilesBody(props: FilesBodyProps): ReactNode {
     [tab.actions, panel.id, refresh],
   )
   const cwd = useSessions(sessions => selectSessionDirectory(sessions, sessionId))
+  // A directory link opens this page at that directory: the pane's tree expands
+  // to it, marks its row, and scrolls it into view once, as a file tab's own
+  // file is revealed once; another directory named later is revealed in turn.
+  const target = tab.navigation.params?.path
+  useEffect(() => {
+    reveal(panel.id, target === undefined ? undefined : resolveWorkspacePath(cwd, target))
+  }, [reveal, panel.id, cwd, target])
   // The setting belongs to a listed tree, so there is nothing to set before one.
   const autoRefresh = useStore((store) => {
     const tree = store.byPane[panel.id]?.tree
@@ -171,7 +179,7 @@ export function FilesBody(props: FilesBodyProps): ReactNode {
           {renderSlot('sidebar.right.tab.files.actions', { absolutePath: cwd })}
         </div>
       </div>
-      <div className={css.content} data-files-content data-files-navigator-row>{navigator}</div>
+      <div className={css.content} data-files-content>{navigator}</div>
     </div>
   )
 }
