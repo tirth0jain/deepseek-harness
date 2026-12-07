@@ -766,7 +766,7 @@ describe('ui-workspace apply', () => {
     menu.select('session.handoff/handoff')
     await handoffSession.mock.results[0]!.value
     expect(b.handoff).toHaveBeenCalledWith({ sessionId: 'session', inheritTitle: true })
-    expect(b.retain).toHaveBeenCalledWith('continued', { source: 'mainView' })
+    expect(b.retain).toHaveBeenCalledWith('continued', { source: 'mainView', facets: { conversation: true } })
 
     // A refusal keeps the selection and is reported into the frame-wide
     // notice, where dismissal is per failure.

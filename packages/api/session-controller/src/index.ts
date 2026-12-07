@@ -365,15 +365,10 @@ export class SessionController extends TypertRemoteService {
    */
   @Remote('fork')
   async fork(request: SessionForkRequest): Promise<SessionForkValue> {
+    // Visibility first, then straight through: the command validates the whole
+    // request before it reads storage, and a duplicate preflight here would let
+    // a forged request reach the backend ahead of that validation.
     await this.assertSessionVisible(request.sessionId, callVisibility(this.ctx))
-    if (request.allowMigration === false && this.ctx.sessions.get(request.sessionId) === undefined) {
-      const stored = await this.ctx.get('sessionPersistence')?.stat(request.sessionId)
-      if (stored?.formatStatus === 'migration-required' && this.ctx.sessions.get(request.sessionId) === undefined) {
-        throw new RemoteError('session/migration-required', 'Open the source Session to complete migration before forking', {
-          sessionId: request.sessionId,
-        })
-      }
-    }
     return this.commands.fork(request)
   }
 

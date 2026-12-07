@@ -12,6 +12,7 @@ import { Context } from '@deepseek-ai/cordis'
 import { describe, expect, it } from 'vitest'
 import type { PeerScope } from '@deepseek-ai/dsh-typert-protocol'
 import type { RequestIdentityResolver } from '../src/rpc.ts'
+import { ConnectionAuthentication } from '../src/authentication.ts'
 import { HostConnectionService } from '../src/rpc-host.ts'
 
 const LOOPBACK = { host: '127.0.0.1' } as const
@@ -22,8 +23,12 @@ async function mounted(): Promise<{
 }> {
   const ctx = new Context()
   const fiber = ctx.plugin((pluginCtx) => {
-    // Browser authentication is off in this deployment; the fence still runs.
-    new HostConnectionService(pluginCtx, [], { browserAuth: false })
+    // The Registry is what the Host half reads for carrier authentication, so it
+    // exists before the service. `browserAuth: false` means the deployment's own
+    // front authenticates, so this provider admits every request as the owner.
+    const authentication = new ConnectionAuthentication(pluginCtx)
+    const connection = new HostConnectionService(pluginCtx, [], { browserAuth: false })
+    authentication.register({ authenticate: () => connection.browserPeer })
   })
   await fiber.await()
   return {

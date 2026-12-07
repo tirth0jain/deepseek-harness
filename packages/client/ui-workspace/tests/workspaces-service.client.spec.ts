@@ -660,7 +660,7 @@ describe('UiWorkspaceService', () => {
     // The continuation inherits the title rather than incrementing it: it reads
     // as the same conversation, not a parallel branch.
     expect(b.sessions.handoff).toHaveBeenCalledWith({ sessionId: sid('source'), inheritTitle: true })
-    expect(b.sessions.retain).toHaveBeenCalledWith(sid('continued'), { source: 'mainView' })
+    expect(b.sessions.retain).toHaveBeenCalledWith(sid('continued'), { source: 'mainView', facets: { conversation: true } })
     // A refusal keeps the selection on the source and reaches the caller.
     b.sessions.retain.mockClear()
     b.sessions.handoff.mockRejectedValueOnce(new Error('handoff refused'))

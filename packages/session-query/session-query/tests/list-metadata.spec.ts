@@ -53,7 +53,9 @@ describe('Session-list metadata', () => {
     const latest = prompt(session)
     expect(read(session)).toEqual({ blank: false, lastPromptAt: latest.time })
     expect(ctx.sessionProjections.snapshot(session).values.sessionListMetadata).toEqual(read(session))
-    expect(ctx.sessionProjections.checkpoint(session).sessionListMetadata?.ver).toBe(1)
+    // v2 folds a continuation's injected history, so a v1 checkpoint cannot be
+    // reused; the version is part of what this test pins.
+    expect(ctx.sessionProjections.checkpoint(session).sessionListMetadata?.ver).toBe(2)
   })
 
   it('releases the projection registration when the query service is disposed', async () => {
