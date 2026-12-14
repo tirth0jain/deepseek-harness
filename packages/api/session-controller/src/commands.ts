@@ -289,12 +289,15 @@ export class SessionCommandController {
     // `header.cwd` is the immutable original project, while a committed
     // `working-directory/change` records where later operations ran.
     const sourceCwd = source.projections?.values.workingDirectory ?? source.header.cwd
+    // oxlint-disable-next-line typescript/no-deprecated -- Existing Session history read; migration deferred.
     const boundary = atSeq ?? latestCompletedPrefixBoundary(source.events)
+    // oxlint-disable-next-line typescript/no-deprecated -- Existing Session history read; migration deferred.
     if (boundary === undefined || source.events[boundary]?.seq !== boundary) {
       throw new RemoteError(
         'session/fork-unavailable',
         request.atSeq === undefined
           ? `session "${request.sessionId}" has no completed turn to fork from`
+          // oxlint-disable-next-line typescript/no-deprecated -- Existing Session history read; migration deferred.
           : `event ${String(request.atSeq)} does not exist in session "${request.sessionId}" (last seq: ${String(source.events.at(-1)?.seq ?? 'none')})`,
         { sessionId: request.sessionId },
       )
@@ -795,9 +798,10 @@ export class SessionCommandController {
       agent = found.agent
     }
     if (hasApiSessionSubagentOwner(agent.session)) {
-      const identity = this.ctx.sessionProjections
-        .snapshot(agent.session, ['subagent'])
-        .values.subagent
+      const snapshot = this.ctx.sessionProjections.getProjections(agent.session, ['subagent'])
+      // A stopped subagent unit fails the ownership check as its own fold did.
+      if ('error' in snapshot) throw snapshot.error
+      const identity = snapshot.values.subagent
       if (identity?.mode !== 'continuable'
         || !agent.session.isOwnSeq(identity.seq)) {
         throw apiSessionSubagentOwnershipError(request.sessionId)

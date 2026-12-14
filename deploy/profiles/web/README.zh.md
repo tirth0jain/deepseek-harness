@@ -42,6 +42,6 @@ OpenCode Go 在一个 base URL（`https://opencode.ai/zen/go/v1`）之后前置�
 
 Claude Haiku 5.5 是该网关在 Go 套餐下提供的唯一 Claude 模型。普通 `opencode` Zen 目录中的其他 Claude id（Opus、Sonnet）通过该凭据应答 `"Model is unavailable"`。
 
-## 来源
+## 数字的测量来源
 
 端点归属与逐模型协议于 2026-10-12 对实时网关探测得出；容量、模态与费率取自 [models.dev](https://models.dev/api.json) 的 `opencode-go` 提供方。

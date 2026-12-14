@@ -579,6 +579,10 @@ Connection admits every request as a Peer, and every Remote call already receive
 **How to use it:** install a `RequestIdentityResolver`. Deployments normally get one from the `session-scope` plugin; a custom policy implements three members — `identityFromHeaders`, `requiresIdentity`, `remember(peer, identity)` — and installs itself with `connection.setIdentityResolver(resolver)`.
 
 ```ts
+import type { HostConnectionHandle, RequestIdentityResolver } from '@deepseek-ai/dsh-client-connection'
+
+declare const connection: HostConnectionHandle
+declare const resolver: RequestIdentityResolver
 const restore = connection.setIdentityResolver(resolver)
 restore()
 ```

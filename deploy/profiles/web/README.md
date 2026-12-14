@@ -58,7 +58,7 @@ Claude Haiku 5.5 is the only Claude model this gateway serves on the Go plan.
 The other Claude ids in the plain `opencode` Zen catalog (Opus, Sonnet) answer
 `"Model is unavailable"` through this credential.
 
-## Provenance
+## Where the numbers were measured
 
 Endpoint membership and per-model protocol probed against the live gateway on
 2026-10-12; capacities, modalities and rates taken from

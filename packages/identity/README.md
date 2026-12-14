@@ -23,6 +23,7 @@ The identity group provides one anonymous id per harness home that the installat
 | Package | Role |
 |---|---|
 | [`anonymous-user-id`](anonymous-user-id/README.md) | Gives every harness home one anonymous id that telemetry, feedback, and DeepSeek requests attach to their records, so records from one installation can be recognized without identifying the user |
+| [`session-scope`](session-scope/README.md) | Enforces per-identity Session and Workspace visibility for a deployment that fronts several users, and supplies the request-identity resolver Connection admits each of them as |
 
 <a id="related-documentation"></a>
 ## Related documentation

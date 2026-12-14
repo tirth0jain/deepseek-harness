@@ -579,6 +579,10 @@ Connection 把每个请求准入为一个 Peer，而每个 Remote 调用已经�
 **用法：** 安装一个 `RequestIdentityResolver`。部署通常从 `session-scope` 插件获得它；自定义策略实现三个成员——`identityFromHeaders`、`requiresIdentity`、`remember(peer, identity)`——并用 `connection.setIdentityResolver(resolver)` 安装自己。
 
 ```ts
+import type { HostConnectionHandle, RequestIdentityResolver } from '@deepseek-ai/dsh-client-connection'
+
+declare const connection: HostConnectionHandle
+declare const resolver: RequestIdentityResolver
 const restore = connection.setIdentityResolver(resolver)
 restore()
 ```

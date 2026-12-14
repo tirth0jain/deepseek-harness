@@ -20,6 +20,8 @@ One office, one harness, several people. Without this plugin every user sees eve
 - [Configuration](#configuration)
 - [Skills stay shared](#skills-stay-shared)
 - [What this is not](#what-this-is-not)
+- [Model Experience](#model-experience)
+- [Known Limitations and Deferred Work](#known-limitations-and-deferred-work)
 - [Dev Note](#dev-note)
 
 -----
@@ -122,3 +124,20 @@ So this stops people *stumbling into* each other's chats. It does not stop anyon
 `tests/policy.spec.ts` covers the prefix, sibling-prefix and `..` cases. `tests/service.spec.ts` covers peer-to-identity mapping, provisioning, visibility and refusal.
 
 Identity attribution lives in `packages/client/connection`: `RequestIdentityResolver` is the policy contract and `HostConnectionService.setIdentityResolver` installs it, minting one Peer per identity and disposing them with the service. The plugin itself owns only the Peer-to-identity map and the policy tables.
+
+<a id="model-experience"></a>
+## Model Experience
+
+Indirectly, through the read filter it installs, enforcement decides which Sessions and Workspaces an identity may read before a Session opens.
+
+#### KV Cache effect
+
+None: the decision runs before a Session is opened and never edits a request prefix.
+
+## Known Limitations and Deferred Work
+
+<a id="known-limitations-and-deferred-work"></a>
+
+- **Not a security boundary** — Sessions run in one process as one OS user, so a user's own agent can read another user's transcript. [What this is not](#what-this-is-not) states the trade; real isolation needs a harness instance per person.
+- **Deployment-supplied identity** — the plugin trusts the header its reverse proxy sets and authenticates nothing itself, so a proxy that forwards a client-written header scopes the wrong user.
+- **Configured roots only** — a Workspace outside every configured user root is invisible to each non-administrator until that root is provisioned.

@@ -12,8 +12,8 @@
   en: 8522f998afa0dd90
   zh: e596679625782c3a
 /deepseek-ai-dsh-session-scope/table-of-contents:
-  en: dc1f3d4ef911a243
-  zh: d1515d7a4d860cd7
+  en: f4e7450314f011af
+  zh: 322fa573557f4161
 /deepseek-ai-dsh-session-scope/the-model:
   en: a4bef41fed7b79a9
   zh: 42c4d4997e7d48b5
@@ -36,5 +36,14 @@
   en: 274e62536cf95703
   zh: baeb82816cfd419b
 /deepseek-ai-dsh-session-scope/dev-note:
-  en: 8a527b616ead578a
-  zh: 4ddcde7136e8b528
+  en: c9e8e945bb139743
+  zh: 1ebdefb59df23ed1
+/deepseek-ai-dsh-session-scope/model-experience:
+  en: c0f76e5294437522
+  zh: a619fee2bcaa00bd
+/deepseek-ai-dsh-session-scope/model-experience/kv-cache-effect:
+  en: 5f2fec23c708f58a
+  zh: c26b672cc6493c0c
+/deepseek-ai-dsh-session-scope/known-limitations-and-deferred-work:
+  en: 6bacd0a8143423f3
+  zh: 7f0d9971500f9a79

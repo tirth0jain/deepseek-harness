@@ -20,6 +20,8 @@ kind: "package-reference"
 - [配置](#configuration)
 - [技能保持共享](#skills-stay-shared)
 - [这不是什么](#what-this-is-not)
+- [模型体验](#model-experience)
+- [已知限制与待办](#known-limitations-and-deferred-work)
 - [开发备注](#dev-note)
 
 -----
@@ -122,3 +124,20 @@ kind: "package-reference"
 `tests/policy.spec.ts` 覆盖前缀、同前缀兄弟目录与 `..` 的情形；`tests/service.spec.ts` 覆盖 Peer 到身份的映射、目录铸造、可见性与拒绝。
 
 身份归属位于 `packages/client/connection`：`RequestIdentityResolver` 是策略契约，`HostConnectionService.setIdentityResolver` 安装它，为每个身份铸造一个 Peer，并随服务一起销毁。插件自身只持有 Peer 到身份的映射与策略表。
+
+<a id="model-experience"></a>
+## 模型体验
+
+间接：执行点决定某个身份可以读取哪些 Session 与 Workspace，本身不贡献任何模型上下文或工具。
+
+#### KV Cache 影响
+
+无：判断在打开 Session 之前完成，从不改写请求前缀。
+
+## 已知限制与待办
+
+<a id="known-limitations-and-deferred-work"></a>
+
+- **不是安全边界** —— Session 在单一进程中以同一 OS 用户运行，用户自己的 agent 可以读取他人的对话记录。[这不是什么](#what-this-is-not) 说明了这一取舍；真正的隔离需要每人一个 harness 实例。
+- **身份由部署提供** —— 插件信任反向代理设置的头部，自身不做认证，因此转发客户端自写头部的代理会把用户归错。
+- **仅限已配置的根** —— 不在任何已配置用户根之下的 Workspace 对每个非管理员都不可见，直到该根被配置出来。

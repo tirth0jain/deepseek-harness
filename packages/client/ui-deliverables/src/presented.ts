@@ -20,7 +20,7 @@ export const FILE_BYTES_PATH = '/api/file'
 
 /**
  * Browser-relative form of {@link PRESENT_OPEN_PATH}; see
- * .agents/notes/implemented/architecture/2026-09-14-web-document-relative-app-routes.md.
+ * scripts/verify-client-route-resolution.ts.
  */
 export const PRESENT_OPEN_ROUTE = PRESENT_OPEN_PATH.slice(1)
 

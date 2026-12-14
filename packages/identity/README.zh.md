@@ -23,6 +23,7 @@ identity 组为每个 harness home 提供一个匿名 id，该安装的遥测、
 | 包 | 职责 |
 |---|---|
 | [`anonymous-user-id`](anonymous-user-id/README.zh.md) | 让每个 harness home 拥有一个匿名 id，遥测、反馈与 DeepSeek 请求把它附加到记录上，使来自同一安装的记录无需识别用户即可被辨认 |
+| [`session-scope`](session-scope/README.zh.md) | 为面向多用户的部署强制执行按身份的 Session 与 Workspace 可见性，并提供 Connection 用于把每个身份准入为各自 Peer 的请求身份解析器 |
 
 <a id="related-documentation"></a>
 ## 相关文档
