@@ -60,12 +60,18 @@ function expectedFailure(error: ManualCompactionError): CommandResult {
 async function executeCompact(
   ctx: Context,
   invocation: CommandInvocation,
+  lifetime: AbortSignal,
 ): Promise<CommandResult> {
   if (invocation.rawInput.trim().length > 0) {
     return { kind: 'error', text: USAGE }
   }
+  // `/compact` condenses durable history, so the browser that asked for it is
+  // not the owner of the work: the handler's signal is already the host's, and
+  // this plugin's own lifetime narrows it so teardown can end a compaction
+  // before draining it. Neither a closed tab nor a dropped connection reaches it.
+  const signal = AbortSignal.any([invocation.signal, lifetime])
   try {
-    const result = await ctx.compaction.compactNow(invocation.agent, invocation.signal, invocation.commandId)
+    const result = await ctx.compaction.compactNow(invocation.agent, signal, invocation.commandId)
     if (result === null) return { kind: 'success', text: 'No compactable history yet.' }
     return {
       kind: 'success',
@@ -73,7 +79,7 @@ async function executeCompact(
       sourceEventSeq: result.summarySeq,
     }
   } catch (error: unknown) {
-    if (invocation.signal.aborted) return { kind: 'error', text: 'Compaction cancelled.' }
+    if (signal.aborted) return { kind: 'error', text: 'Compaction cancelled.' }
     if (error instanceof ManualCompactionError) return expectedFailure(error)
     throw error
   }
@@ -85,8 +91,10 @@ async function executeCompact(
  */
 export function apply(ctx: Context): void {
   const active = new Set<Promise<CommandResult>>()
+  /** Owner of this plugin's in-flight compaction; ended before the drain below. */
+  const lifetime = new AbortController()
   const handler = (invocation: CommandInvocation): Promise<CommandResult> => {
-    const operation = executeCompact(ctx, invocation)
+    const operation = executeCompact(ctx, invocation, lifetime.signal)
     active.add(operation)
     const retire = (): void => { active.delete(operation) }
     // Both branches retire without rethrowing, so the derived observer promise
@@ -97,12 +105,19 @@ export function apply(ctx: Context): void {
 
   ctx.effect(function* () {
     // Yield drain before registration: composite teardown is LIFO, so no new
-    // invocation can enter while already-started handler promises quiesce.
-    yield async () => { await Promise.allSettled(active) }
+    // invocation can enter while already-started handler promises quiesce. The
+    // lifetime ends first, so the drain waits for a cancellation it caused
+    // rather than for however long a summarization model step would have taken.
+    yield async () => {
+      lifetime.abort(new Error('command-compact was disposed'))
+      await Promise.allSettled(active)
+    }
     yield ctx.commands.register({
       definitionId: brandString<CommandDefinitionId>('@deepseek-ai/dsh-command-compact'),
       name: 'compact',
       description: 'Compact older conversation history',
+      // A closed browser tab must not roll back a compaction this process owns.
+      detached: true,
       handler,
     })
   }, 'command-compact lifecycle')

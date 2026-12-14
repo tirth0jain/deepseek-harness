@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import Loader from '@deepseek-ai/cordis-plugin-loader'
 import type { Agent } from '@deepseek-ai/dsh-agent'
@@ -186,7 +186,9 @@ describe('/compact human command', () => {
       sourceEventSeq: RESULT.summarySeq,
     })
     expect(execution.commandId).toBe(expectLastLifecycle(test, '', execution.result))
-    expect(test.compact.calls).toEqual([{ agent: test.agent, signal: controller.signal }])
+    expect(test.compact.calls.map(call => call.agent)).toEqual([test.agent])
+    // The backend never sees the browser's request signal: the work is host-owned.
+    expect(test.compact.calls[0]?.signal.aborted).toBe(false)
   })
 
   it('returns direct no-history and argument-rejection results', async () => {
@@ -223,22 +225,54 @@ describe('/compact human command', () => {
     expect(execution.commandId).toBe(expectLastLifecycle(test, '', execution.result))
   })
 
-  it('preserves cancellation and unexpected implementation failures', async () => {
-    const cancelled = await harness()
-    const controller = new AbortController()
-    const abort = new Error('operator cancelled')
-    cancelled.compact.operation = () => {
-      controller.abort(abort)
-      return Promise.reject(new ManualCompactionError('summary', 'late failure'))
-    }
-    await expect(run(cancelled, '', controller)).rejects.toBe(abort)
-    expectLastLifecycle(cancelled, '', { kind: 'error', text: abort.message })
-
+  it('preserves unexpected implementation failures', async () => {
     const unexpected = await harness()
     const bug = new Error('unexpected backend bug')
     unexpected.compact.failure = bug
     await expect(run(unexpected)).rejects.toBe(bug)
     expectLastLifecycle(unexpected, '', { kind: 'error', text: bug.message })
+  })
+
+  it('keeps a compaction running after the dispatching request aborts', async () => {
+    const test = await harness()
+    const work = Promise.withResolvers<CompactionResult | null>()
+    test.compact.operation = () => work.promise
+    const controller = new AbortController()
+    const execution = run(test, '', controller)
+    controller.abort('the browser tab closed')
+    // The caller is released; nothing about the compaction is cancelled, so no
+    // settlement has been recorded for it yet.
+    await expect(execution).rejects.toThrow('the browser tab closed')
+    expect(test.agent.session.snapshotEvents().filter(event => event.type === 'command/done')).toEqual([])
+
+    work.resolve(RESULT)
+    await vi.waitFor(() => {
+      expectLastLifecycle(test, '', {
+        kind: 'success',
+        text: 'Compacted 3 history items (~42 tokens).',
+        sourceEventSeq: RESULT.summarySeq,
+      })
+    })
+  })
+
+  it('ends an in-flight compaction on disposal so the drain stays bounded', async () => {
+    const test = await harness()
+    const started = Promise.withResolvers<undefined>()
+    test.compact.operation = () => new Promise<CompactionResult | null>((_resolve, reject) => {
+      const call = test.compact.calls.at(-1)
+      if (call === undefined) throw new Error('the backend recorded no call')
+      call.signal.addEventListener('abort', () => {
+        reject(new Error('the compaction backend observed the disposal'))
+      }, { once: true })
+      started.resolve(undefined)
+    })
+    const execution = run(test)
+    await started.promise
+    await test.plugin.dispose()
+    await expect(execution).resolves.toMatchObject({
+      result: { kind: 'error', text: 'Compaction cancelled.' },
+    })
+    expectLastLifecycle(test, '', { kind: 'error', text: 'Compaction cancelled.' })
   })
 
   it('drains an aborted handler through close and flush before plugin disposal settles', async () => {

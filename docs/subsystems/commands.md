@@ -47,6 +47,16 @@ interface CommandDefinition {
    * that payload in the session log.
    */
   readonly recordInput?: boolean
+  /**
+   * Whether the handler's work outlives the dispatching request. Defaults to
+   * false: the executor hands the handler the request's own cancellation and
+   * stops awaiting it on abort. A detached command mutates durable state that a
+   * disconnected browser must not roll back — a compaction checkpoint, an
+   * archived Session — so the executor hands the handler the host's lifetime
+   * instead: a client disconnect only ends that caller's wait, and `command/done`
+   * is logged when the work settles, however long after the caller left.
+   */
+  readonly detached?: boolean
   /** Execute against the receiving agent without sending the command to the model. */
   readonly handler: (invocation: CommandInvocation) => CommandResult | Promise<CommandResult>
 }
@@ -54,7 +64,7 @@ interface CommandDefinition {
 
 ## Invocation and result
 
-The adapter owns cancellation and passes the exact target agent. `rawInput` begins immediately after the parsed name and retains the adapter-delivered separator and suffix. Results are direct UI outcomes, not tool results or session events.
+The adapter owns cancellation and passes the exact target agent. `rawInput` begins immediately after the parsed name and retains the adapter-delivered separator and suffix. Results are direct UI outcomes, not tool results or session events. A definition that declares `detached` moves ownership of the work from the dispatching request to the host: the handler receives the host lifetime instead of the request signal, and its `command/done` is appended whenever the work settles, so a client disconnect ends only that caller's wait.
 
 ```ts type-equiv
 /** Invocation passed to one registered command handler. */
@@ -73,7 +83,11 @@ interface CommandInvocation {
    * error so the dispatching composer retains the originals.
    */
   readonly attachments: readonly (ImageBlock | FileBlock)[]
-  /** Cancellation signal owned by the dispatching UI request. */
+  /**
+   * Cancellation signal for this invocation: the dispatching UI request's own
+   * signal, or — for a `detached` definition — the host lifetime that a client
+   * disconnect cannot reach.
+   */
   readonly signal: AbortSignal
 }
 ```
@@ -183,6 +197,12 @@ find(agent: Agent, name: string): CommandDefinition | undefined
  * the handler runs. Validation rejection starts no attachment writes;
  * a storage failure can leave only unreachable content-addressed objects
  * for deferred collection.
+ *
+ * A `detached` definition settles against the host rather than against this
+ * call: its handler receives the host lifetime instead of `signal`, its
+ * `command/done` is appended whenever the work settles, and an
+ * abort here ends only this caller's wait. That is what lets a compaction
+ * finish after the browser tab that requested it is gone.
  *
  * @param agent - exact receiving agent.
  * @param line - complete slash-command line.

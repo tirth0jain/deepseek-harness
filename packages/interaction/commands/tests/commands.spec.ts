@@ -224,6 +224,68 @@ describe('CommandRuntime', () => {
     await expect(ctx.commands.execute(agent, '/wait', [], defaultReason.signal)).rejects.toThrow('command aborted')
   })
 
+  it('keeps a detached handler working after its caller aborts and logs its own settlement', async () => {
+    const ctx = await mount()
+    const { agent } = await mintAgentScope(ctx, 'detached')
+    const work = Promise.withResolvers<{ kind: 'success'; text: string }>()
+    const observed: AbortSignal[] = []
+    ctx.commands.register({
+      name: 'condense',
+      description: 'Condense durable history',
+      detached: true,
+      handler: (invocation) => {
+        observed.push(invocation.signal)
+        return work.promise
+      },
+    })
+    // A detached definition keeps its invocation-only fields out of discovery.
+    expect(ctx.commands.list(agent)).toEqual([{ name: 'condense', description: 'Condense durable history' }])
+
+    const request = new AbortController()
+    const execution = ctx.commands.execute(agent, '/condense', [], request.signal)
+    request.abort('the browser tab closed')
+    await expect(execution).rejects.toThrow('the browser tab closed')
+    // The handler's signal is the host's: the request that asked for the work
+    // going away neither cancelled it nor recorded a cancellation.
+    expect(observed[0]?.aborted).toBe(false)
+    expect(lifecycleOf(agent).map(event => event.type)).toEqual(['command/run'])
+
+    work.resolve({ kind: 'success', text: 'condensed 12 items' })
+    await vi.waitFor(() => {
+      expect(lifecycleOf(agent).at(-1)).toMatchObject({
+        type: 'command/done',
+        data: { kind: 'success', text: 'condensed 12 items' },
+      })
+    })
+
+    await ctx.fiber.dispose()
+    expect(observed[0]?.aborted).toBe(true)
+  })
+
+  it('records a detached handler outcome that settles as an error after the caller left', async () => {
+    const ctx = await mount()
+    const { agent } = await mintAgentScope(ctx, 'detached-error')
+    const work = Promise.withResolvers<{ kind: 'error'; text: string }>()
+    ctx.commands.register({
+      name: 'condense',
+      description: 'Condense durable history',
+      detached: true,
+      handler: () => work.promise,
+    })
+    const request = new AbortController()
+    const execution = ctx.commands.execute(agent, '/condense', [], request.signal)
+    request.abort('the browser tab closed')
+    await expect(execution).rejects.toThrow('the browser tab closed')
+
+    work.resolve({ kind: 'error', text: 'nothing to compact' })
+    await vi.waitFor(() => {
+      expect(lifecycleOf(agent).at(-1)).toMatchObject({
+        type: 'command/done',
+        data: { kind: 'error', text: 'nothing to compact' },
+      })
+    })
+  })
+
   it('propagates an asynchronously rejected handler', async () => {
     const ctx = await mount()
     const { agent } = await mintAgentScope(ctx, 'a')

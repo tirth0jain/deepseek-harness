@@ -47,7 +47,7 @@ The command turns each expected failure into a stable message you can show direc
 | Condensation did not finish cleanly | `Compaction did not finish cleanly; some session history may have changed. Inspect the current session state before retrying.` |
 | The conversation could not be saved | `Compaction finished, but the session could not be saved.` |
 
-Cancelling the command stops the wait: the backend finishes its required cleanup, and the command settles as `Compaction cancelled.` while the UI stops waiting. Failures other than these expected cases surface as errors rather than being silently converted.
+The compaction belongs to the host process, not to the page that asked for it: closing the browser tab does not cancel it, and the result is recorded in the session log for your next visit. A host shutdown or plugin disposal ends an in-flight compaction, which settles as `Compaction cancelled.` after the backend's required cleanup. Failures other than these expected cases surface as errors rather than being silently converted.
 
 ### Composing the command
 
@@ -82,9 +82,9 @@ This section explains the design decisions behind the command; the observable be
 
 The command is built on three commitments:
 
-- **Backend-independent control.** The handler depends only on `compactNow(agent, signal)`, so it works with any `CompactionEngine` implementation. The invoking agent is the exact target, and the dispatching UI's cancellation signal is forwarded through the seam.
+- **Backend-independent control.** The handler depends only on `compactNow(agent, signal)`, so it works with any `CompactionEngine` implementation. The invoking agent is the exact target, and the seam receives a host-owned signal: this plugin's lifetime replaces the dispatching UI's request signal, so a page that goes away cannot abort a compaction the process already accepted.
 - **The command lifecycle stays out of model history.** `command/run` and `command/done` are log-only events; `sourceEventSeq` correlates the successful result with the `compaction/summary` event without relying on text or row adjacency.
-- **Quiescent teardown.** The lifecycle effect unregisters `/compact` before draining already-started handlers, so an aborted command's close and flush work settles before root disposal completes.
+- **Quiescent teardown.** The lifecycle effect ends the plugin's own lifetime before draining already-started handlers, so the drain waits for the cancellation it caused — not for a summarization model step that would otherwise outlive the UI — and a close or flush boundary settles before root disposal completes.
 
 ### Lifecycle and correlation
 

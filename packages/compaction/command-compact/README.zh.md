@@ -47,7 +47,7 @@ kind: "package-reference"
 | 压缩未干净地完成 | `Compaction did not finish cleanly; some session history may have changed. Inspect the current session state before retrying.` |
 | 会话无法保存 | `Compaction finished, but the session could not be saved.` |
 
-取消命令会停止等待：后端完成必需的清理，命令以 `Compaction cancelled.` 结算，UI 停止等待。除这些预期情形外的失败会以错误形式呈现，而不会被静默转换。
+压缩属于宿主进程，而不属于发起它的页面：关闭浏览器标签页不会取消它，结果会记入会话日志供你下次访问时查看。宿主关闭或插件销毁会终止正在进行的压缩，后端完成必需的清理后命令以 `Compaction cancelled.` 结算。除这些预期情形外的失败会以错误形式呈现，而不会被静默转换。
 
 ### 组合命令
 
@@ -82,9 +82,9 @@ kind: "package-reference"
 
 该命令建立在三项承诺之上：
 
-- **与后端无关的控制。** 处理器只依赖 `compactNow(agent, signal)`，因此可与任何 `CompactionEngine` 实现协作。调用该命令的 agent 就是操作的确切目标，发起分发的 UI 会通过 seam 转发取消信号。
+- **与后端无关的控制。** 处理器只依赖 `compactNow(agent, signal)`，因此可与任何 `CompactionEngine` 实现协作。调用该命令的 agent 就是操作的确切目标；seam 收到的是宿主拥有的信号：本插件的生命周期取代了发起分发 UI 的请求信号，因此页面离开不会中止进程已经接受的压缩。
 - **命令生命周期不进入模型历史。** `command/run` 与 `command/done` 都是仅日志事件；`sourceEventSeq` 将成功结果与 `compaction/summary` 事件关联，不依赖文本或行相邻关系。
-- **资源销毁必须完全停稳。** 生命周期 effect 会先注销 `/compact`，再等待已开始处理器结算，因此已中止命令的闭合与 flush 工作会在根级资源释放完成前结算完毕。
+- **资源销毁必须完全停稳。** 生命周期 effect 先结束插件自身的生命周期，再等待已开始处理器结算，因此等待的是由它自己触发的取消，而不是本会超出 UI 生命周期的总结模型步骤；闭合与 flush 边界会在根级资源释放完成前结算完毕。
 
 ### 生命周期与关联
 

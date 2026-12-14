@@ -47,6 +47,16 @@ interface CommandDefinition {
    * that payload in the session log.
    */
   readonly recordInput?: boolean
+  /**
+   * Whether the handler's work outlives the dispatching request. Defaults to
+   * false: the executor hands the handler the request's own cancellation and
+   * stops awaiting it on abort. A detached command mutates durable state that a
+   * disconnected browser must not roll back — a compaction checkpoint, an
+   * archived Session — so the executor hands the handler the host's lifetime
+   * instead: a client disconnect only ends that caller's wait, and `command/done`
+   * is logged when the work settles, however long after the caller left.
+   */
+  readonly detached?: boolean
   /** Execute against the receiving agent without sending the command to the model. */
   readonly handler: (invocation: CommandInvocation) => CommandResult | Promise<CommandResult>
 }
@@ -54,7 +64,7 @@ interface CommandDefinition {
 
 ## 调用与结果
 
-取消由适配器负责，适配器会传入确切的目标 agent。`rawInput` 紧接在解析后的名称之后，并保留适配器传入的分隔符与后缀。结果会直接呈现给 UI，而不是工具结果或会话事件。
+取消由适配器负责，适配器会传入确切的目标 agent。`rawInput` 紧接在解析后的名称之后，并保留适配器传入的分隔符与后缀。结果会直接呈现给 UI，而不是工具结果或会话事件。声明 `detached` 的定义把工作的归属从发起请求移到宿主：处理器收到的是宿主生命周期而不是请求信号，其 `command/done` 在工作真正结算时追加，因此客户端断开只会结束该调用者的等待。
 
 ```ts type-equiv
 /** Invocation passed to one registered command handler. */
@@ -73,7 +83,11 @@ interface CommandInvocation {
    * error so the dispatching composer retains the originals.
    */
   readonly attachments: readonly (ImageBlock | FileBlock)[]
-  /** Cancellation signal owned by the dispatching UI request. */
+  /**
+   * Cancellation signal for this invocation: the dispatching UI request's own
+   * signal, or — for a `detached` definition — the host lifetime that a client
+   * disconnect cannot reach.
+   */
   readonly signal: AbortSignal
 }
 ```
@@ -183,6 +197,12 @@ find(agent: Agent, name: string): CommandDefinition | undefined
  * the handler runs. Validation rejection starts no attachment writes;
  * a storage failure can leave only unreachable content-addressed objects
  * for deferred collection.
+ *
+ * A `detached` definition settles against the host rather than against this
+ * call: its handler receives the host lifetime instead of `signal`, its
+ * `command/done` is appended whenever the work settles, and an
+ * abort here ends only this caller's wait. That is what lets a compaction
+ * finish after the browser tab that requested it is gone.
  *
  * @param agent - exact receiving agent.
  * @param line - complete slash-command line.

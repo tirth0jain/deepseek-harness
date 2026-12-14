@@ -53,7 +53,11 @@ export interface CommandInvocation {
    * error so the dispatching composer retains the originals.
    */
   readonly attachments: readonly (ImageBlock | FileBlock)[]
-  /** Cancellation signal owned by the dispatching UI request. */
+  /**
+   * Cancellation signal for this invocation: the dispatching UI request's own
+   * signal, or — for a `detached` definition — the host lifetime that a client
+   * disconnect cannot reach.
+   */
   readonly signal: AbortSignal
 }
 
@@ -73,6 +77,16 @@ export interface CommandDefinition {
    * that payload in the session log.
    */
   readonly recordInput?: boolean
+  /**
+   * Whether the handler's work outlives the dispatching request. Defaults to
+   * false: the executor hands the handler the request's own cancellation and
+   * stops awaiting it on abort. A detached command mutates durable state that a
+   * disconnected browser must not roll back — a compaction checkpoint, an
+   * archived Session — so the executor hands the handler the host's lifetime
+   * instead: a client disconnect only ends that caller's wait, and `command/done`
+   * is logged when the work settles, however long after the caller left.
+   */
+  readonly detached?: boolean
   /** Execute against the receiving agent without sending the command to the model. */
   readonly handler: (invocation: CommandInvocation) => CommandResult | Promise<CommandResult>
 }
@@ -189,6 +203,9 @@ function normalizeDefinition(definition: CommandDefinition): RegisteredCommand {
   if (typeof definition.handler !== 'function') {
     throw new TypeError(`command "${definition.name}" handler must be a function`)
   }
+  if (definition.detached !== undefined && typeof definition.detached !== 'boolean') {
+    throw new TypeError(`command "${definition.name}" detached flag must be a boolean`)
+  }
   const rawInput: unknown = definition.input
   let input: CommandInputDescriptor | undefined
   if (rawInput !== undefined) {
@@ -213,6 +230,7 @@ function normalizeDefinition(definition: CommandDefinition): RegisteredCommand {
     description: definition.description,
     ...input === undefined ? {} : { input },
     ...definition.recordInput === undefined ? {} : { recordInput: definition.recordInput },
+    ...definition.detached === undefined ? {} : { detached: definition.detached },
     handler: definition.handler,
   })
   const descriptor = Object.freeze({
@@ -270,11 +288,22 @@ export class CommandRuntime extends TypertRemoteService {
   private commandSeq = 0
   /** Instance token keeping minted ids unique across process restarts over one resumed log. */
   private readonly instanceToken = randomUUID().slice(0, 8)
+  /** Host lifetime handed to detached handlers; no dispatching request can end it. */
+  private readonly lifetime = new AbortController()
+  /** Detached settlements still owed a `command/done`, drained after the lifetime ends. */
+  private readonly detachedWork = new Set<Promise<unknown>>()
   /** Optional provider installed by the Session upload owner. */
   private readonly fileReceipts: { resolver: CommandFileReceiptResolver | undefined } = { resolver: undefined }
 
   constructor(ctx: Context) {
     super(ctx, 'commands')
+    // Detached work belongs to this process rather than to a request, so this
+    // process is what ends it: the abort releases handlers that honor the signal
+    // and the drain keeps a shutdown from dropping a settlement it still owes.
+    ctx.effect(() => async () => {
+      this.lifetime.abort(new Error('the command runtime was disposed'))
+      await Promise.allSettled([...this.detachedWork])
+    }, 'commands: detached work lifetime')
   }
 
   /**
@@ -349,6 +378,12 @@ export class CommandRuntime extends TypertRemoteService {
    * a storage failure can leave only unreachable content-addressed objects
    * for deferred collection.
    *
+   * A `detached` definition settles against the host rather than against this
+   * call: its handler receives the host lifetime instead of `signal`, its
+   * `command/done` is appended whenever the work settles, and an
+   * abort here ends only this caller's wait. That is what lets a compaction
+   * finish after the browser tab that requested it is gone.
+   *
    * @param agent - exact receiving agent.
    * @param line - complete slash-command line.
    * @param submittedAttachments - encoded images and staged file receipts accompanying the line,
@@ -418,7 +453,37 @@ export class CommandRuntime extends TypertRemoteService {
         throw cancelledDuringAdmission
       }
     }
-    const invocation = Object.freeze({ commandId, agent, rawInput: parsed.rawInput, attachments, signal })
+    const detached = command.definition.detached === true
+    // A detached handler works for the host, not for this caller: the request
+    // signal would roll durable state back whenever a browser tab goes away, so
+    // the handler receives the lifetime that only this process can end instead.
+    const invocation = Object.freeze({
+      commandId,
+      agent,
+      rawInput: parsed.rawInput,
+      attachments,
+      signal: detached ? this.lifetime.signal : signal,
+    })
+    if (detached) {
+      // The lifecycle is logged on the work's own clock: a caller that left
+      // still leaves a truthful `command/done` behind it.
+      const work = (async (): Promise<CommandResult> =>
+        normalizeResult(parsed.name, await command.definition.handler(invocation)))()
+      const settlement = work.then(
+        value => settle(value),
+        (error: unknown) => {
+          this.settleThrown(agent.session, parsed.name, commandId, error)
+          throw error
+        },
+      )
+      this.detachedWork.add(settlement)
+      const retire = (): void => { this.detachedWork.delete(settlement) }
+      void settlement.then(retire, retire)
+      // A caller released by its own abort observes nothing below; this observer
+      // keeps that abandonment from surfacing as an unhandled rejection.
+      void settlement.catch(() => {})
+      return await withAbort(settlement, signal)
+    }
     let result: CommandResult
     try {
       const output = command.definition.handler(invocation)

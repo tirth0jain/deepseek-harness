@@ -67,7 +67,7 @@ The stateless `@deepseek-ai/dsh-commands/builtin` entry shares first-party ident
 
 ### Cancellation
 
-The caller's abort signal stops the registry from awaiting a handler; a handler that ignores the signal may continue its own external side effects after the caller stops waiting. A cancelled or thrown handler settles as a `command/done` error in the log.
+The caller's abort signal stops the registry from awaiting a handler; a handler that ignores the signal may continue its own external side effects after the caller stops waiting. A cancelled or thrown handler settles as a `command/done` error in the log. A definition that declares `detached` takes its cancellation from the host instead of from the request: a browser that goes away mid-command only ends that caller's wait, the handler keeps working, and its `command/done` lands when the work settles — the contract a command that mutates durable state, like `/compact`, needs.
 
 -----
 
