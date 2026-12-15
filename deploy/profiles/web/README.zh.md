@@ -9,7 +9,7 @@
 | 文件 | 作用 |
 |---|---|
 | `cordis.patch.yml` | profile 补丁：OpenCode Go 路由与默认模型 |
-| `package.json` | profile 标识与 bundle 列表（固定 `dsh-opencode-go`） |
+| `package.json` | profile 标识与 bundle 列表（固定 `dsh-opencode-go` 与 `dshmarket`） |
 
 ## 安装
 
@@ -23,6 +23,20 @@ systemctl restart dsh-web
 ```
 
 补丁中的 `apiKeyEnv` 指定一个环境变量；其值应写入 `$DSH_HOME/.env`，该文件不属于本仓库。
+
+## 让插件跟上 harness 的发行版本
+
+每个 bundle 都声明 `engines.dsh` 范围。若固定版本落在当前 checkout 之外，加载器会**跳过该 bundle 并给出警告，而不是报错**：GUI 仍然返回 `200`，只是没有任何模型，因此页面正常并不能证明 profile 正常。升级到 0.3.0-rc.2 时正是这样失败的；现在 `deploy/rebuild-dsh-web.sh` 会因该警告判定重建失败。
+
+| harness | `dsh-opencode-go` | `dshmarket` |
+|---|---|---|
+| `0.3.0-rc.2` | `0.6.3` | `1.88.2` |
+
+这两个固定版本已在 `0.3.0-rc.2` 上实测启动：`/api/models/catalog` 将 `dsh-opencode-go` 报为唯一可路由的提供方，默认模型解析为 `deepseek-v4.1-flash`。每次移动发行版本后，用下面的命令确认：
+
+```bash
+grep -i "incompatible with dsh" /root/.dsh/web.log   # want no output
+```
 
 ## 为什么 OpenCode Go 配置有三条路由
 

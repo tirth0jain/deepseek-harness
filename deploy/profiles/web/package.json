@@ -2,8 +2,8 @@
   "name": "dsh-profile-web",
   "private": true,
   "dependencies": {
-    "dsh-opencode-go": "0.1.20",
-    "dshmarket": "1.66.5"
+    "dsh-opencode-go": "0.6.3",
+    "dshmarket": "1.88.2"
   },
   "dsh": {
     "profile": {

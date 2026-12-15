@@ -10,7 +10,7 @@ reproduced without reverse-engineering `/root/.dsh`.
 | file | role |
 |---|---|
 | `cordis.patch.yml` | profile patch: the OpenCode Go routes and the default model |
-| `package.json` | profile identity and bundle list (pins `dsh-opencode-go`) |
+| `package.json` | profile identity and bundle list (pins `dsh-opencode-go` and `dshmarket`) |
 
 ## Install
 
@@ -25,6 +25,26 @@ systemctl restart dsh-web
 
 `apiKeyEnv` in the patch names an environment variable; the value belongs in
 `$DSH_HOME/.env`, which is not part of this repository.
+
+## Keeping the plugins on the harness's release line
+
+Every bundle declares an `engines.dsh` range. A pin outside the checkout's
+release is **skipped with a warning, not an error**: the GUI still answers `200`
+and simply offers no models, so a healthy page proves nothing about the profile.
+The 0.3.0-rc.2 move failed exactly that way with the pins below their compatible
+versions, and `deploy/rebuild-dsh-web.sh` now fails the rebuild on the warning.
+
+| harness | `dsh-opencode-go` | `dshmarket` |
+|---|---|---|
+| `0.3.0-rc.2` | `0.6.3` | `1.88.2` |
+
+Both pins were boot-tested on `0.3.0-rc.2`: `/api/models/catalog` reports
+`dsh-opencode-go` as the only routable provider and resolves the default model
+to `deepseek-v4.1-flash`. After any release move, confirm with:
+
+```bash
+grep -i "incompatible with dsh" /root/.dsh/web.log   # want no output
+```
 
 ## Why the OpenCode Go config has three routes
 

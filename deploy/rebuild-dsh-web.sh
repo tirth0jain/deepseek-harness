@@ -95,5 +95,21 @@ else
   echo "  no session-scope line in web.log (it logs nothing on a clean load)"
 fi
 
+step "profile plugins accept this dsh release"
+# A profile plugin declares `engines.dsh`; when this checkout falls outside that
+# range the loader SKIPS the bundle with a warning and the service still answers
+# 200 -- the GUI just has no models. The health check above therefore cannot see
+# it. The 0.3.0-rc.2 move hit exactly this: dshmarket 1.66.5 and the 0.19.x
+# commandcode provider both refused the release while the page loaded fine.
+if grep -qi "incompatible with dsh" /root/.dsh/web.log 2>/dev/null; then
+  echo "FAILED: a profile plugin refuses this dsh release:" >&2
+  grep -i "incompatible with dsh" /root/.dsh/web.log | head -10 >&2
+  printf '\nBump the pins in %s and re-run this script.\n' "${DSH_HOME:-/root/.dsh}/profiles/web/package.json" >&2
+  printf 'Compatible pins for 0.3.0-rc.2: dsh-opencode-go 0.6.3, dshmarket 1.88.2.\n' >&2
+  exit 1
+else
+  echo "  no incompatible-bundle warnings"
+fi
+
 step "done"
 systemctl status "$UNIT" --no-pager | head -12

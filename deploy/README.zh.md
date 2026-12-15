@@ -54,6 +54,21 @@ curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:3080/   # want 200
 
 参考机器用一个与 code-server 主机同站的公开 URL 解决此问题，从而共享认证 cookie。如果你用反向代理放在办公服务器前面，请在那里给 dsh 一个独立主机名并传入它。
 
+## 把运行中的机器升级到新发行版
+
+`master` 就是部署分支，因此升级等于一次 pull 加重建脚本：
+
+```bash
+cd /root/deepseek-harness
+git pull --ff-only origin master
+deploy/rebuild-dsh-web.sh
+```
+
+有两件事 pull 本身修不了：
+
+1. **profile 插件的固定版本。** profile 插件声明 `engines.dsh` 范围；落在新发行版之外的固定版本会被跳过并给出警告，而 GUI 仍返回 `200`、只是没有任何模型。重建前把 `deploy/profiles/web/package.json` 的固定版本抄进 `$DSH_HOME/profiles/web/package.json`——对 `0.3.0-rc.2` 而言是 `dsh-opencode-go 0.6.3` 与 `dshmarket 1.88.2`。重建脚本现在会因该警告判定失败，不会再静默通过。
+2. **已退役的 bundle。** profile 若仍声明本发行版不再提供的 bundle（已退役的 `session-scope` 包），启动会失败——启动日志会点名缺失的 bundle。
+
 ## 容量规划
 
 单元里的 `DSH_WEB_HEAP_MB`（默认 6144）只约束 **JS 堆**——RSS 会高于它。请在容器上限之下留出余量：在参考机器上，RSS 曾停在 4.31 GB，而上限是 4096 MB，而提高上限并不会消除增长，只会改变进程死亡的方式（可见的 V8 abort 变成静默的内核 OOM kill）。请按办公服务器的内存来调整。

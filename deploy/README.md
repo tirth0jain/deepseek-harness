@@ -68,6 +68,29 @@ The reference box solves this with a public URL that is same-site with the
 code-server host, so the auth cookie is shared. If you front the work server
 with a reverse proxy, give dsh its own hostname there and pass that.
 
+## Updating a running box to a newer release
+
+`master` is the deployed branch, so an update is a pull plus the rebuild script:
+
+```bash
+cd /root/deepseek-harness
+git pull --ff-only origin master
+deploy/rebuild-dsh-web.sh
+```
+
+Two things the pull does not fix by itself:
+
+1. **Profile plugin pins.** A profile plugin declares an `engines.dsh` range; a
+   pin outside the new release is skipped with a warning, and the GUI still
+   answers `200` with no models. Copy the pins from
+   `deploy/profiles/web/package.json` into `$DSH_HOME/profiles/web/package.json`
+   before rebuilding — for `0.3.0-rc.2` those are `dsh-opencode-go 0.6.3` and
+   `dshmarket 1.88.2`. The rebuild script fails on the warning, so it cannot
+   pass silently.
+2. **Retired bundles.** A profile still naming a bundle this release does not
+   ship (the retired `session-scope` package) fails to boot — the startup log
+   names the missing bundle.
+
 ## Sizing
 
 `DSH_WEB_HEAP_MB` in the unit (default 6144) bounds the **JS heap only** —
