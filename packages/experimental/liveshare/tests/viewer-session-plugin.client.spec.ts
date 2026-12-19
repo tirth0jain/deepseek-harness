@@ -263,7 +263,7 @@ describe('viewer session plugin', () => {
           })
           const reason = page.blocks.get(SHARED)!.reason
           const editor = render(createElement(DraftEditor, {
-            classNames: {}, editor: null, scrollRef: createRef<HTMLDivElement>(), editable: false,
+            classNames: {}, editor: null, scrollRef: createRef<HTMLDivElement>(), collapsed: false, editable: false,
             editorDisabled: true, phase: 'inert', placeholderText: reason, ariaLabel: reason,
             placeholderSessionId: undefined, renderSlotChain: (_key, _owner, options) => options?.fallback,
             workspaceTrigger: false, workspacePickerOpen: false, onWorkspaceKeyDown: () => {},
