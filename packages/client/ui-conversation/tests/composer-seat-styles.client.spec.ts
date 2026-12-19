@@ -88,4 +88,12 @@ describe('composer statistics row styles', () => {
     expect(trigger).toContain('line-height: calc(20px + var(--dsh-content-font-delta-secondary, 0px))')
     expect(trigger).toMatch(/padding:\s*1px 8px;/)
   })
+
+  it('caps a collapsed draft at four lines without giving up its scrollport', () => {
+    const collapsed = rule(inputBarCss, '.scroll[data-collapsed]')
+    expect(collapsed).toContain('max-height: calc(4 * (24px + var(--dsh-content-font-delta, 0px)) + 4px);')
+    // The collapsed box is still the one scrolling box, so the rest of the
+    // draft stays reachable; the base rule owns the scroll.
+    expect(rule(inputBarCss, '.scroll')).toMatch(/overflow-y:\s*auto;/)
+  })
 })

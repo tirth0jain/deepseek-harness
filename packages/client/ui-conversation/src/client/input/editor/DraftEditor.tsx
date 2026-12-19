@@ -15,6 +15,8 @@ export interface DraftEditorProps {
   readonly classNames: Readonly<Record<string, string>>
   readonly editor: LexicalEditor | null
   readonly scrollRef: Ref<HTMLDivElement>
+  /** Whether the draft scrollport renders its collapsed four-line cap. */
+  readonly collapsed: boolean
   readonly editable: boolean
   readonly editorDisabled: boolean
   readonly phase: InputState['phase'] | 'inert'
@@ -36,12 +38,12 @@ export interface DraftEditorProps {
  * @returns the existing text-area DOM without an additional wrapper.
  */
 export function DraftEditor({
-  classNames: css, editor, scrollRef, editable, editorDisabled, phase, placeholderText, ariaLabel,
+  classNames: css, editor, scrollRef, collapsed, editable, editorDisabled, phase, placeholderText, ariaLabel,
   workspaceTrigger, workspacePickerOpen, onWorkspaceKeyDown, hint, showPlaceholder, placeholderSessionId, renderSlotChain,
 }: DraftEditorProps): ReactNode {
   const placeholderId = useId()
   return (
-    <div ref={scrollRef} className={css.scroll} data-input-scroll>
+    <div ref={scrollRef} className={css.scroll} data-input-scroll data-collapsed={collapsed ? '' : undefined}>
       <HoverCardGroup className={css.grow}>
         <ComposerContentEditable
           editor={workspaceTrigger ? null : editor}

@@ -17,7 +17,8 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import type { ChangeEvent, KeyboardEvent, MouseEvent } from 'react'
 import clsx from 'clsx'
 import {
-  focusWithoutRing, IconPlusOutlineMedium, IconTriangleRightFillRegular, IconWarningOutlineRegular, Toast, Tooltip,
+  focusWithoutRing, IconChevronDownOutlineRegular, IconChevronUpOutlineRegular, IconPlusOutlineMedium,
+  IconTriangleRightFillRegular, IconWarningOutlineRegular, Toast, Tooltip,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 // Type-only: the `useMobile` standard prop merge.
 import type {} from '@deepseek-ai/dsh-client-ui-responsive/client'
@@ -41,6 +42,7 @@ import { attachmentErrorText, imageSizeText } from '../image-labels.ts'
 import { IMAGE_MEDIA_TYPES, isImageMediaType } from '../service.ts'
 import { ContextMeter } from './ContextMeter.tsx'
 import { observeControlRow } from './control-row-layout.ts'
+import { draftOverflowsCollapsedHeight } from './draft-collapse.ts'
 import css from './InputBar.module.css'
 
 export type InputBarProps = ComposerBarProps<keyof typeof inputBarChildren>
@@ -154,6 +156,36 @@ export const InputBar = memo(function InputBar({
   }, [])
   const cardRef = useRef<HTMLDivElement | null>(null)
   const scrollRef = useRef<HTMLDivElement | null>(null)
+
+  // A draft taller than four lines offers a collapse toggle. The state clears
+  // once the overflow goes away, so the next long draft starts expanded, and
+  // a Session switch never carries a collapsed box across.
+  const [canCollapseDraft, setCanCollapseDraft] = useState(false)
+  const [draftCollapsed, setDraftCollapsed] = useState(false)
+  const measureDraftCollapse = useCallback((): void => {
+    const scrollport = scrollRef.current
+    if (scrollport === null) return
+    const overflows = draftOverflowsCollapsedHeight(scrollport)
+    setCanCollapseDraft(overflows)
+    if (!overflows) setDraftCollapsed(false)
+  }, [])
+  useLayoutEffect(() => { setDraftCollapsed(false) }, [sessionId])
+  useLayoutEffect(() => { measureDraftCollapse() }, [draft, sessionId, measureDraftCollapse])
+  useEffect(() => {
+    const scrollport = scrollRef.current
+    if (scrollport === null) return
+    const input = scrollport.querySelector<HTMLElement>('[data-composer-input]')
+    const resize = new ResizeObserver(measureDraftCollapse)
+    resize.observe(scrollport)
+    if (input !== null) resize.observe(input)
+    const fonts = document.fonts
+    fonts.addEventListener('loadingdone', measureDraftCollapse)
+    return () => {
+      resize.disconnect()
+      fonts.removeEventListener('loadingdone', measureDraftCollapse)
+    }
+  }, [measureDraftCollapse])
+  const draftIsCollapsed = draftCollapsed && canCollapseDraft
 
   const continuable = subagent?.address.mode === 'continuable'
   const disabled = removed || inert || !live || blocked !== undefined
@@ -493,6 +525,7 @@ export const InputBar = memo(function InputBar({
           classNames={css}
           editor={editor}
           scrollRef={scrollRef}
+          collapsed={draftIsCollapsed}
           editable={editable}
           editorDisabled={editorDisabled}
           phase={input?.phase ?? 'inert'}
@@ -546,6 +579,25 @@ export const InputBar = memo(function InputBar({
                 : renderSlot('conversation.input.right', {})}
               {sessionId === undefined ? null : renderSlot('conversation.input.model', { locked: modelSeatLocked })}
             </div>
+            {canCollapseDraft && !activity && (
+              <Tooltip
+                label={draftIsCollapsed ? t('input.expandDraft') : t('input.collapseDraft')}
+                side="top"
+                delayMs={500}
+                portal
+              >
+                <button
+                  type="button"
+                  className={css.collapse}
+                  aria-label={draftIsCollapsed ? t('input.expandDraft') : t('input.collapseDraft')}
+                  aria-expanded={!draftIsCollapsed}
+                  onMouseDown={keepFocus}
+                  onClick={() => { setDraftCollapsed(collapsed => !collapsed) }}
+                >
+                  {draftIsCollapsed ? <IconChevronDownOutlineRegular size={14} /> : <IconChevronUpOutlineRegular size={14} />}
+                </button>
+              </Tooltip>
+            )}
             {input === undefined || sessionId === undefined ? null : <div className={activity ? css.activityExpanded : css.activity}>
               {renderSlot('conversation.input.activity', { locked, onActiveChange: setActivity })}
             </div>}

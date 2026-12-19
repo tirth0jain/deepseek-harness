@@ -1726,6 +1726,56 @@ describe('running and lock semantics', () => {
     expect(bench({ draft: 'a\nb' }).shell.snapshot.draft).toBe('a\nb')
   })
 
+  it('offers a collapse toggle only while the draft overflows four lines and caps the scrollport', () => {
+    const { view, shell, textarea } = bench({ draft: '' })
+    const scrollport = view.container.querySelector<HTMLElement>('[data-input-scroll]')!
+    // jsdom reports no layout: drive the scrollport's content height directly,
+    // the way the browser's own layout would. Four 24px lines plus the
+    // surface's 4px top pad make the collapsed box 100px.
+    Object.defineProperty(scrollport, 'scrollHeight', { value: 400, configurable: true })
+    writeDraft(shell, 'line\n'.repeat(40).trimEnd())
+    const collapse = view.getByRole('button', { name: '收起草稿' })
+    expect(collapse.getAttribute('aria-expanded')).toBe('true')
+    expect(scrollport.hasAttribute('data-collapsed')).toBe(false)
+    fireEvent.click(collapse)
+    expect(scrollport.hasAttribute('data-collapsed')).toBe(true)
+    expect(view.getByRole('button', { name: '展开草稿' }).getAttribute('aria-expanded')).toBe('false')
+    // The draft, the editable surface, and Send all survive the collapsed box.
+    expect(textarea.textContent).toBe('line'.repeat(40))
+    expect(view.getByRole('button', { name: '发送消息' })).toBeTruthy()
+  })
+
+  it('hides the collapse toggle for a draft that fits the collapsed box', () => {
+    const { view, shell } = bench({ draft: '' })
+    const scrollport = view.container.querySelector<HTMLElement>('[data-input-scroll]')!
+    // 52px is one line plus the top pad: well under the 100px collapsed box.
+    Object.defineProperty(scrollport, 'scrollHeight', { value: 52, configurable: true })
+    writeDraft(shell, 'two\nlines')
+    expect(view.queryByRole('button', { name: '收起草稿' })).toBeNull()
+    expect(scrollport.hasAttribute('data-collapsed')).toBe(false)
+  })
+
+  it('drops a collapsed draft when the overflow disappears and on a Session switch', () => {
+    const { view, props, shell } = bench({ draft: '' })
+    const scrollport = view.container.querySelector<HTMLElement>('[data-input-scroll]')!
+    Object.defineProperty(scrollport, 'scrollHeight', { value: 400, configurable: true })
+    writeDraft(shell, 'line\n'.repeat(40).trimEnd())
+    fireEvent.click(view.getByRole('button', { name: '收起草稿' }))
+    expect(scrollport.hasAttribute('data-collapsed')).toBe(true)
+    // Clearing the draft removes the overflow and with it the collapsed box.
+    Object.defineProperty(scrollport, 'scrollHeight', { value: 24, configurable: true })
+    writeDraft(shell, 'short')
+    expect(scrollport.hasAttribute('data-collapsed')).toBe(false)
+    expect(view.queryByRole('button', { name: '展开草稿' })).toBeNull()
+    // A Session switch never carries a collapsed draft across.
+    Object.defineProperty(scrollport, 'scrollHeight', { value: 400, configurable: true })
+    writeDraft(shell, 'line\n'.repeat(40).trimEnd())
+    fireEvent.click(view.getByRole('button', { name: '收起草稿' }))
+    expect(scrollport.hasAttribute('data-collapsed')).toBe(true)
+    act(() => { view.rerender(<InputBar {...props} sessionId={'s2' as SessionId} />) })
+    expect(scrollport.hasAttribute('data-collapsed')).toBe(false)
+  })
+
   it('a session switch refocuses the editable surface with preventScroll', () => {
     const { view, textarea, props } = bench({ draft: 'line one' })
     const focused: (boolean | undefined)[] = []

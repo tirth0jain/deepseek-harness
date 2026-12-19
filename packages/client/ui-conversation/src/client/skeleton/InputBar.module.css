@@ -150,6 +150,13 @@
   margin-right: 4px;
 }
 
+/* A collapsed draft shows four lines: four line-heights plus the editable
+   surface's 4px top padding. draft-collapse.ts mirrors this expression to
+   decide when the toggle exists; the scrollport keeps scrolling the rest. */
+.scroll[data-collapsed] {
+  max-height: calc(4 * (24px + var(--dsh-content-font-delta, 0px)) + 4px);
+}
+
 /* The card's corner arc still overlaps the scrollport's top (8px top
    pad reaches only y=8): start the thumb's travel below the arc so it never
    pokes outside the capsule. WebKit-path only; Firefox's thin bar has no
@@ -353,6 +360,29 @@
 .add:disabled {
   opacity: 0.5;
   cursor: default;
+}
+
+/* Draft collapse toggle: a ghost icon seat in the trailing group, rendered
+   only while the draft overflows the collapsed four-line box. */
+.collapse {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--dsw-radius-sm);
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .collapse:hover {
+    background: var(--dsw-alias-interactive-bg-hover);
+    color: var(--dsw-alias-label-secondary);
+  }
 }
 
 /* Plan / Read-only / model — native <select>, chip-like closed chrome
