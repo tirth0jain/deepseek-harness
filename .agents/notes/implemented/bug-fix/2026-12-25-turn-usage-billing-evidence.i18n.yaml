@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for 2026-12-25-turn-usage-billing-evidence.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-12-25-turn-usage-billing-evidence.md
+/agent-note-exact-turn-usage-across-unbilled-failures-and-late-replacements:
+  en: 648ca8b8c1ad6d5c
+  zh: 26fdeeb10ef6959a
+/agent-note-exact-turn-usage-across-unbilled-failures-and-late-replacements/problem:
+  en: 9ba18ef9aaab64d6
+  zh: 582dac20d572fab0
+/agent-note-exact-turn-usage-across-unbilled-failures-and-late-replacements/decision:
+  en: 06d095221d1d5f17
+  zh: 2fd3e0f11a7e2074
+/agent-note-exact-turn-usage-across-unbilled-failures-and-late-replacements/alternatives-considered:
+  en: 5915db622ee0899c
+  zh: 2ad09fc023ef785d
+/agent-note-exact-turn-usage-across-unbilled-failures-and-late-replacements/consequences:
+  en: 5fd7210303a5ffb0
+  zh: 651fcfa22ff277b5

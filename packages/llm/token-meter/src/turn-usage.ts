@@ -1,4 +1,4 @@
-import { lastAssistantStreamChunk } from '@deepseek-ai/dsh-llm/assistant-stream'
+import { assistantStreamHasVisibleContent, lastAssistantStreamChunk } from '@deepseek-ai/dsh-llm/assistant-stream'
 import type { AssistantMessage, TokenUsage } from '@deepseek-ai/dsh-llm/types'
 import type {} from '@deepseek-ai/dsh-llm-retry/types'
 import type { SessionEvent } from '@deepseek-ai/dsh-session/types'
@@ -137,7 +137,11 @@ function normalizeUsage(
     }
     exactTotal = totalTokens
   } else {
-    if (cacheReadTokens === undefined || cacheWriteTokens === undefined) return undefined
+    // Adapters omit zero-valued cache buckets: once a provider reports either
+    // cache bucket it reported prompt cache composition, so the absent other
+    // bucket contributes zero. Without any cache bucket or an exact total, the
+    // prompt may hold unreported cache and the derived total is not exact.
+    if (cacheReadTokens === undefined && cacheWriteTokens === undefined) return undefined
     const derivedTotal = safeSum([knownPrompt, outputTokens])
     if (derivedTotal === undefined) return undefined
     exactTotal = derivedTotal
@@ -207,11 +211,48 @@ function sameAttempt(
 }
 
 /**
+ * Whether one terminal attempt ended without content or provider usage.
+ *
+ * A request that failed before the model delivered anything — an empty stream,
+ * a stream whose only chunks are failure finishes, or empty block boundaries
+ * around one — has no accounting to contribute. Such an attempt must not hide
+ * an otherwise exact Turn; an attempt that delivered content or a tool call
+ * without usage still fails closed.
+ * @param stream - the attempt's durable compact stream.
+ * @returns true only for an empty stream or one with failure finishes and no visible content.
+ */
+function isUnbilledFailure(stream: SessionEvent<'assistant/attempt'>['data']['stream']): boolean {
+  if (stream.length === 0) return true
+  if (assistantStreamHasVisibleContent(stream)) return false
+  let failed = false
+  for (const record of stream) {
+    if (record.type !== 'chunk') return false
+    switch (record.chunk.type) {
+      case 'finish':
+        if (record.chunk.reason.kind !== 'error' && record.chunk.reason.kind !== 'aborted') return false
+        failed = true
+        break
+      case 'block-start':
+        break
+      case 'block-end':
+        if (record.chunk.block.type === 'tool-call') return false
+        break
+      case 'tool-call-delta':
+        return false
+      default:
+        return false
+    }
+  }
+  return failed
+}
+
+/**
  * Fold one complete Turn's durable attempt lifecycle into exact token accounting.
  *
  * No attempt is inferred from a usage sample. Any missing lifecycle boundary,
  * incomplete attempt usage, unsafe count, or contradictory exact total makes
- * the whole disclosure unavailable.
+ * the whole disclosure unavailable; a content-free failed attempt that closed
+ * without usage contributes nothing instead.
  * @param events - Turn-local durable events from `turn/start` through `turn/end`.
  * @returns exact aggregate usage, or undefined when it cannot be proven.
  */
@@ -275,6 +316,10 @@ export function deriveTurnTokenUsage(events: readonly SessionEvent[]): TurnToken
         continue
       }
       const sample: TokenUsage | undefined = streamUsage(event.data.stream) ?? state.sample
+      if (sample === undefined && isUnbilledFailure(event.data.stream)) {
+        state = { kind: 'finishClosed', turn, step: event.data.step }
+        continue
+      }
       state = { kind: 'open', turn, step: event.data.step, ...(sample === undefined ? {} : { sample }) }
       if (!closeOpen(event.time)) invalid = true
       else state = { kind: 'finishClosed', turn, step: event.data.step }

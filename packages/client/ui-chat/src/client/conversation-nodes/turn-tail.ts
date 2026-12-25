@@ -89,8 +89,15 @@ function tailData(context: ConversationNodeContext<TurnTailState>): TurnTailChat
     }
   }
   const metrics = deriveTurnMetrics(finalized.map(candidate => candidate.finalNode)).get(end.event.data.turn)
+  // Surface replacements appended after turn/end keep the replaced event's
+  // turn tag; they rewrite old history and never open a new attempt, so the
+  // exact fold sees only the original turn window.
+  const turnEvents = context.matches
+    .filter(match => match.event.seq <= end.event.seq)
+    .map(match => match.event)
+    .filter(isSessionEvent)
   const tokenUsage = context.start?.event.type === 'turn/start'
-    ? deriveTurnTokenUsage(context.matches.map(match => match.event).filter(isSessionEvent))
+    ? deriveTurnTokenUsage(turnEvents)
     : undefined
   return {
     turn: end.event.data.turn,

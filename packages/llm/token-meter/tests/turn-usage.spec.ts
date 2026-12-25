@@ -95,7 +95,7 @@ describe('deriveTurnTokenUsage', () => {
     })
   })
 
-  it('derives an exact total only when both cache buckets are present', () => {
+  it('derives an exact total while an unreported cache bucket contributes zero', () => {
     expect(aggregate(completeAttempt(message(3, usage({
       totalTokens: undefined,
       inputTokens: 10,
@@ -106,6 +106,23 @@ describe('deriveTurnTokenUsage', () => {
 
     expect(aggregate(completeAttempt(message(3, usage({
       totalTokens: undefined,
+      inputTokens: 10,
+      outputTokens: 4,
+      cacheReadTokens: 2,
+      cacheWriteTokens: undefined,
+    }))))).toEqual({
+      uncachedInputTokens: 10,
+      outputTokens: 4,
+      totalTokens: 16,
+      cacheReadTokens: 2,
+      routes: [{ provider: 'deepseek', model: 'deepseek-chat' }],
+    })
+
+    // Without either cache bucket or an exact total, the prompt's cache
+    // composition is unknown and the derived total is not exact.
+    expect(aggregate(completeAttempt(message(3, usage({
+      totalTokens: undefined,
+      cacheReadTokens: undefined,
       cacheWriteTokens: undefined,
     }))))).toBeUndefined()
   })
@@ -158,6 +175,69 @@ describe('deriveTurnTokenUsage', () => {
       event(4, 'llm/retry', { turn: 1, step: 1 }),
     ))
     expect(result).toMatchObject({ totalTokens: 170 })
+  })
+
+  it('ignores a content-free failed attempt that carried no usage', () => {
+    const events = completeAttempt(
+      attempt(3, [{
+        type: 'finish', reason: { kind: 'error', failure: { code: 'TRANSPORT', message: 'fetch failed' } },
+      }]),
+      event(4, 'llm/retry', { turn: 1, step: 1 }),
+      event(5, 'llm/retry-started', { turn: 1, step: 1, retry: 1 }),
+      message(7, usage()),
+    )
+    expect(aggregate(events)).toEqual({
+      uncachedInputTokens: 100,
+      outputTokens: 20,
+      totalTokens: 170,
+      cacheReadTokens: 50,
+      routes: [{ provider: 'deepseek', model: 'deepseek-chat' }],
+    })
+  })
+
+  it('ignores an empty aborted attempt that carried no usage', () => {
+    expect(aggregate(completeAttempt(attempt(3, [])))).toBeUndefined()
+    expect(aggregate([
+      event(1, 'turn/start', { turn: 1 }),
+      event(2, 'step/start', { turn: 1, step: 1 }),
+      message(3, usage()),
+      event(4, 'step/end', { turn: 1, step: 1 }),
+      event(5, 'step/start', { turn: 1, step: 2 }),
+      attempt(6, [], 2),
+      event(7, 'step/end', { turn: 1, step: 2 }),
+      event(8, 'turn/end', { turn: 1, reason: { kind: 'completed' } }),
+    ])).toMatchObject({ totalTokens: 170 })
+  })
+
+  it('still fails closed for a failed attempt that delivered content without usage', () => {
+    expect(aggregate(completeAttempt(attempt(3, [
+      { type: 'text-delta', index: 0, text: 'partial answer' },
+      { type: 'finish', reason: { kind: 'error', failure: { code: 'HTTP', message: 'failed' } } },
+    ])))).toBeUndefined()
+    expect(aggregate(completeAttempt(attempt(3, [
+      { type: 'block-end', index: 0, block: { type: 'text', text: 'partial answer' } },
+      { type: 'finish', reason: { kind: 'error', failure: { code: 'HTTP', message: 'failed' } } },
+    ])))).toBeUndefined()
+    expect(aggregate(completeAttempt(attempt(3, [
+      { type: 'tool-call-delta', index: 0, id: 'call-1' as never, name: 'read', argumentsDelta: '{}' },
+      { type: 'finish', reason: { kind: 'error', failure: { code: 'HTTP', message: 'failed' } } },
+    ])))).toBeUndefined()
+    expect(aggregate(completeAttempt(attempt(3, [
+      { type: 'block-end', index: 0, block: { type: 'tool-call', id: 'call-1' as never, name: 'read', arguments: '{}' } },
+      { type: 'finish', reason: { kind: 'error', failure: { code: 'HTTP', message: 'failed' } } },
+    ])))).toBeUndefined()
+  })
+
+  it('ignores block boundaries around a failure that delivered no content', () => {
+    expect(aggregate(completeAttempt(
+      attempt(3, [
+        { type: 'block-start', index: 0, blockType: 'reasoning' },
+        { type: 'finish', reason: { kind: 'error', failure: { code: 'EMPTY_RESPONSE', message: 'empty' } } },
+      ]),
+      event(4, 'llm/retry', { turn: 1, step: 1 }),
+      event(5, 'llm/retry-started', { turn: 1, step: 1, retry: 1 }),
+      message(7, usage()),
+    ))).toMatchObject({ totalTokens: 170 })
   })
 
   it('fails closed for missing lifecycle or missing attempt usage', () => {

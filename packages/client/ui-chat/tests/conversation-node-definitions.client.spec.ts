@@ -1994,6 +1994,78 @@ describe('built-in conversation node Definitions', () => {
     })
   })
 
+  it('keeps exact Turn usage when a tool result replacement arrives after turn end', () => {
+    const value = assembler([
+      at(1, 'turn/start', { turn: 1 }),
+      at(2, 'step/start', { turn: 1, step: 1 }),
+      at(3, 'tool/call', { turn: 1, step: 1, callId: 'call-1', name: 'read', arguments: '{}' }),
+      at(4, 'tool/result', {
+        turn: 1, step: 1, message: toolResult('call-1', 'large output'),
+      }, { surfaceOp: 'append' }),
+      at(5, 'assistant/message', {
+        turn: 1,
+        step: 1,
+        message: assistantMessage('usage-assistant', 'done'),
+        usage: { inputTokens: 10, outputTokens: 4, totalTokens: 17, cacheReadTokens: 2 },
+      }, { surfaceOp: 'append' }),
+      at(6, 'step/end', { turn: 1, step: 1 }),
+      at(7, 'turn/end', { turn: 1, reason: { kind: 'completed' } }),
+    ])
+    const before = (node(snapshot(value), 'turn-tail')?.data as TurnTailChatData).tokenUsage
+    expect(before).toMatchObject({ totalTokens: 17 })
+
+    // The pruner rewrites an earlier tool result after the turn closed while
+    // retaining the replaced event's turn tag.
+    value.append(at(8, 'tool/result', {
+      turn: 1, step: 1, message: toolResult('call-1', 'pruned'),
+    }, { surfaceOp: { op: 'replace', startSeq: 4, endSeq: 4 }, sourceEventSeqs: [4] }))
+    value.flush()
+
+    expect((node(snapshot(value), 'turn-tail')?.data as TurnTailChatData).tokenUsage).toEqual(before)
+  })
+
+  it('keeps exact Turn usage across a content-free failed retry attempt', () => {
+    const value = assembler([
+      at(1, 'turn/start', { turn: 1 }),
+      at(2, 'step/start', { turn: 1, step: 1 }),
+      at(3, 'assistant/attempt', {
+        turn: 1,
+        step: 1,
+        stream: [{
+          type: 'chunk',
+          time: 1_700_000_000_003,
+          chunk: {
+            type: 'finish',
+            reason: { kind: 'error', failure: { code: 'TRANSPORT', message: 'fetch failed' } },
+          },
+        }],
+      }),
+      at(4, 'llm/retry', { turn: 1, step: 1 }),
+      at(5, 'llm/retry-started', { turn: 1, step: 1, retry: 1 }),
+      at(6, 'assistant/message', {
+        turn: 1,
+        step: 1,
+        message: assistantMessage('retried-assistant', 'done'),
+        usage: { inputTokens: 10, outputTokens: 4, totalTokens: 17, cacheReadTokens: 2 },
+      }, { surfaceOp: 'append' }),
+      at(7, 'step/end', { turn: 1, step: 1 }),
+      at(8, 'turn/end', { turn: 1, reason: { kind: 'completed' } }),
+    ])
+
+    expect((node(snapshot(value), 'turn-tail')?.data as TurnTailChatData).tokenUsage).toMatchObject({
+      uncachedInputTokens: 10,
+      outputTokens: 4,
+      totalTokens: 17,
+      cacheReadTokens: 2,
+      attempts: [{
+        uncachedInputTokens: 10,
+        outputTokens: 4,
+        cacheReadTokens: 2,
+        at: 1_700_000_000_006,
+      }],
+    })
+  })
+
   it('replays inbox predecessors after prepend and reclassifies the dependent message as steering', () => {
     const value = assembler([
       at(3, 'user/message', textMessage('steer-1', 'change direction'), { surfaceOp: 'append' }),
