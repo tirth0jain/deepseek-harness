@@ -2066,6 +2066,45 @@ describe('built-in conversation node Definitions', () => {
     })
   })
 
+  it('publishes a cache-read bucket when a cold attempt omits its zero bucket', () => {
+    const message = (id: string, text: string) => ({
+      ...assistantMessage(id, text),
+      source: {
+        kind: 'model',
+        provider: 'vercel-ai-gateway',
+        model: 'deepseek/deepseek-v4.1-flash-1214',
+      },
+    })
+    const value = assembler([
+      at(1, 'turn/start', { turn: 1 }),
+      at(2, 'step/start', { turn: 1, step: 1 }),
+      at(3, 'assistant/message', {
+        turn: 1,
+        step: 1,
+        message: message('cold-assistant', 'cold'),
+        usage: { inputTokens: 10, outputTokens: 4, totalTokens: 14 },
+      }, { surfaceOp: 'append' }),
+      at(4, 'step/end', { turn: 1, step: 1 }),
+      at(5, 'step/start', { turn: 1, step: 2 }),
+      at(6, 'assistant/message', {
+        turn: 1,
+        step: 2,
+        message: message('warm-assistant', 'warm'),
+        usage: { inputTokens: 10, outputTokens: 4, totalTokens: 24, cacheReadTokens: 10 },
+      }, { surfaceOp: 'append' }),
+      at(7, 'step/end', { turn: 1, step: 2 }),
+      at(8, 'turn/end', { turn: 1, reason: { kind: 'completed' } }),
+    ])
+
+    expect((node(snapshot(value), 'turn-tail')?.data as TurnTailChatData).tokenUsage).toMatchObject({
+      uncachedInputTokens: 20,
+      outputTokens: 8,
+      totalTokens: 38,
+      cacheReadTokens: 10,
+      routes: [{ provider: 'vercel-ai-gateway', model: 'deepseek/deepseek-v4.1-flash-1214' }],
+    })
+  })
+
   it('replays inbox predecessors after prepend and reclassifies the dependent message as steering', () => {
     const value = assembler([
       at(3, 'user/message', textMessage('steer-1', 'change direction'), { surfaceOp: 'append' }),

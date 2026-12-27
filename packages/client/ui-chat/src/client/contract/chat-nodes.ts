@@ -84,9 +84,17 @@ export interface TurnTokenUsage {
   readonly outputTokens: number
   /** Exact aggregate prompt plus output total across all attempts. */
   readonly totalTokens: number
-  /** Present only when every attempt reported the bucket. */
+  /**
+   * Present when at least one attempt reported the bucket and every attempt
+   * that omitted it reported an exact total with no unexplained prompt tokens;
+   * an omitted zero-valued bucket contributes zero to the sum.
+   */
   readonly cacheReadTokens?: number
-  /** Present only when every attempt reported the bucket. */
+  /**
+   * Present when at least one attempt reported the bucket and every attempt
+   * that omitted it reported an exact total with no unexplained prompt tokens;
+   * an omitted zero-valued bucket contributes zero to the sum.
+   */
   readonly cacheWriteTokens?: number
   /** Output subset, present only when every attempt reported it. */
   readonly reasoningTokens?: number

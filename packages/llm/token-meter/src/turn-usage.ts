@@ -39,9 +39,17 @@ export interface TurnTokenUsage {
   readonly outputTokens: number
   /** Exact aggregate prompt plus output total across all attempts. */
   readonly totalTokens: number
-  /** Present only when every attempt reported the bucket. */
+  /**
+   * Present when at least one attempt reported the bucket and every attempt
+   * that omitted it reported an exact total with no unexplained prompt tokens;
+   * an omitted zero-valued bucket contributes zero to the sum.
+   */
   readonly cacheReadTokens?: number
-  /** Present only when every attempt reported the bucket. */
+  /**
+   * Present when at least one attempt reported the bucket and every attempt
+   * that omitted it reported an exact total with no unexplained prompt tokens;
+   * an omitted zero-valued bucket contributes zero to the sum.
+   */
   readonly cacheWriteTokens?: number
   /** Output subset, present only when every attempt reported it. */
   readonly reasoningTokens?: number
@@ -159,6 +167,35 @@ function normalizeUsage(
   }
 }
 
+/**
+ * Aggregate one optional cache bucket across a Turn's attempts.
+ *
+ * A provider that reports either cache bucket omits zero-valued buckets from
+ * individual attempts, so an omitted bucket contributes zero once that
+ * attempt's exact prompt total is fully explained by its input, output, and
+ * reported buckets. If any omission leaves prompt tokens unexplained, the
+ * missing composition may be nonzero and the aggregate stays absent rather
+ * than understating it. The bucket stays absent when no attempt reports it.
+ * @param attempts - Normalized attempts in log order.
+ * @param bucket - Cache bucket to aggregate.
+ * @returns The exact sum, or undefined when no attempt reports it or an omission is unexplained.
+ */
+function aggregateCacheBucket(
+  attempts: readonly NormalizedAttempt[],
+  bucket: 'cacheReadTokens' | 'cacheWriteTokens',
+): number | undefined {
+  if (!attempts.some(attempt => attempt[bucket] !== undefined)) return undefined
+  let total = 0
+  for (const attempt of attempts) {
+    const hiddenPrompt = attempt.totalTokens - attempt.outputTokens - attempt.inputTokens
+      - (attempt.cacheReadTokens ?? 0) - (attempt.cacheWriteTokens ?? 0)
+    if (attempt[bucket] === undefined && hiddenPrompt > 0) return undefined
+    total += attempt[bucket] ?? 0
+    if (!Number.isSafeInteger(total)) return undefined
+  }
+  return total
+}
+
 function aggregateAttempts(attempts: readonly NormalizedAttempt[]): TurnTokenUsage | undefined {
   if (attempts.length === 0) return undefined
   const inputTokens = safeSum(attempts.map(attempt => attempt.inputTokens))
@@ -166,14 +203,12 @@ function aggregateAttempts(attempts: readonly NormalizedAttempt[]): TurnTokenUsa
   const totalTokens = safeSum(attempts.map(attempt => attempt.totalTokens))
   if (inputTokens === undefined || outputTokens === undefined || totalTokens === undefined) return undefined
 
-  const cacheRead = attempts.map(attempt => attempt.cacheReadTokens)
-  const cacheWrite = attempts.map(attempt => attempt.cacheWriteTokens)
   const reasoning = attempts.map(attempt => attempt.reasoningTokens)
-  const cacheReadTokens = cacheRead.every(isCount) ? safeSum(cacheRead) : undefined
-  const cacheWriteTokens = cacheWrite.every(isCount) ? safeSum(cacheWrite) : undefined
+  const cacheReadTokens = aggregateCacheBucket(attempts, 'cacheReadTokens')
+  const cacheWriteTokens = aggregateCacheBucket(attempts, 'cacheWriteTokens')
   const reasoningTokens = reasoning.every(isCount) ? safeSum(reasoning) : undefined
-  // A present cache bucket is bounded by exact prompt, and reasoning is bounded
-  // by output. Safe required aggregates therefore imply safe optional sums.
+  // Reasoning is bounded by output. Safe required aggregates therefore imply a
+  // safe optional reasoning sum.
 
   let routes: readonly TurnTokenUsageRoute[] | undefined
   const attributed = attempts.map(attempt => attempt.route)

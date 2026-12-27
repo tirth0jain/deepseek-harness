@@ -276,7 +276,7 @@ describe('deriveTurnTokenUsage', () => {
     expect(aggregate(completeAttempt(message(3, invalidUsage)))).toBeUndefined()
   })
 
-  it('omits optional aggregates and routes unless every attempt reports them', () => {
+  it('omits aggregates whose per-attempt evidence is incomplete', () => {
     const events = [
       event(1, 'turn/start', { turn: 1 }),
       event(2, 'step/start', { turn: 1, step: 1 }),
@@ -295,7 +295,73 @@ describe('deriveTurnTokenUsage', () => {
       event(7, 'step/end', { turn: 1, step: 2 }),
       event(8, 'turn/end', { turn: 1, reason: { kind: 'completed' } }),
     ]
+    // Attempt 2's exact total leaves 50 prompt tokens unexplained, so the
+    // missing cache buckets may be nonzero and both cache aggregates stay absent.
     expect(aggregate(events)).toEqual({ uncachedInputTokens: 200, outputTokens: 40, totalTokens: 345 })
+  })
+
+  it('aggregates a cache bucket when each omission is proven to be zero', () => {
+    const events = [
+      event(1, 'turn/start', { turn: 1 }),
+      event(2, 'step/start', { turn: 1, step: 1 }),
+      message(
+        3,
+        usage({ inputTokens: 100, outputTokens: 20, totalTokens: 120, cacheReadTokens: undefined, cacheWriteTokens: undefined }),
+        'vercel-ai-gateway',
+        'deepseek/deepseek-v4.1-flash-1214',
+        1,
+      ),
+      event(4, 'step/end', { turn: 1, step: 1 }),
+      event(5, 'step/start', { turn: 1, step: 2 }),
+      message(
+        6,
+        usage({ inputTokens: 100, outputTokens: 20, totalTokens: 170, cacheReadTokens: 50 }),
+        'vercel-ai-gateway',
+        'deepseek/deepseek-v4.1-flash-1214',
+        2,
+      ),
+      event(7, 'step/end', { turn: 1, step: 2 }),
+      event(8, 'turn/end', { turn: 1, reason: { kind: 'completed' } }),
+    ]
+    expect(aggregate(events)).toEqual({
+      uncachedInputTokens: 200,
+      outputTokens: 40,
+      totalTokens: 290,
+      cacheReadTokens: 50,
+      routes: [{ provider: 'vercel-ai-gateway', model: 'deepseek/deepseek-v4.1-flash-1214' }],
+    })
+  })
+
+  it('aggregates a cache-write bucket while neither attempt reports a cache read', () => {
+    const events = [
+      event(1, 'turn/start', { turn: 1 }),
+      event(2, 'step/start', { turn: 1, step: 1 }),
+      message(
+        3,
+        usage({ inputTokens: 100, outputTokens: 20, totalTokens: 125, cacheReadTokens: undefined, cacheWriteTokens: 5 }),
+        'vercel-ai-gateway',
+        'deepseek/deepseek-v4.1-flash-1214',
+        1,
+      ),
+      event(4, 'step/end', { turn: 1, step: 1 }),
+      event(5, 'step/start', { turn: 1, step: 2 }),
+      message(
+        6,
+        usage({ inputTokens: 100, outputTokens: 20, totalTokens: 120, cacheReadTokens: undefined, cacheWriteTokens: undefined }),
+        'vercel-ai-gateway',
+        'deepseek/deepseek-v4.1-flash-1214',
+        2,
+      ),
+      event(7, 'step/end', { turn: 1, step: 2 }),
+      event(8, 'turn/end', { turn: 1, reason: { kind: 'completed' } }),
+    ]
+    expect(aggregate(events)).toEqual({
+      uncachedInputTokens: 200,
+      outputTokens: 40,
+      totalTokens: 245,
+      cacheWriteTokens: 5,
+      routes: [{ provider: 'vercel-ai-gateway', model: 'deepseek/deepseek-v4.1-flash-1214' }],
+    })
   })
 
   it('sums multiple steps and preserves distinct attributed routes', () => {
