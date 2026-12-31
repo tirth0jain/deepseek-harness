@@ -399,7 +399,10 @@ export class WorkspaceCommands {
    */
   private requireVisibleWorkspace(workspaceId: WorkspaceId, maySee?: PathVisibility): Workspace {
     const workspace = this.requireWorkspace(workspaceId)
-    if (maySee !== undefined && !maySee(workspace.path)) throw workspaceNotFound(workspaceId)
+    if (maySee !== undefined
+      && !maySee(this.ctx.workspaceRegistry.environments.mainDirectory(workspace.defaultEnvironmentId))) {
+      throw workspaceNotFound(workspaceId)
+    }
     return workspace
   }
 
@@ -420,7 +423,8 @@ export class WorkspaceCommands {
       .find(workspace => workspace.sessionIds.includes(sessionId))
     // No Workspace accounts for this id, so there is no path to judge it by:
     // the registry's own not-found arm answers the call either way.
-    if (owner === undefined || maySee(owner.path)) return
+    if (owner === undefined
+      || maySee(this.ctx.workspaceRegistry.environments.mainDirectory(owner.defaultEnvironmentId))) return
     throw new RemoteError('session/not-found', `Session "${sessionId}" not found`, { sessionId })
   }
 

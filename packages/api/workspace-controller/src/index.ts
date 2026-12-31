@@ -292,7 +292,8 @@ export class WorkspaceController extends TypertRemoteService {
     const pathVisible = (workspaceId: WorkspaceId): boolean => {
       if (maySee === undefined) return true
       const workspace = this.ctx.workspaceRegistry.get(workspaceIdOf(workspaceId))
-      return workspace !== undefined && maySee(workspace.path)
+      return workspace !== undefined
+        && maySee(this.ctx.workspaceRegistry.environments.mainDirectory(workspace.defaultEnvironmentId))
     }
     const visible = (workspaceId: WorkspaceId): boolean =>
       pathVisible(workspaceId) && access.allows({ kind: 'workspace', id: workspaceId })

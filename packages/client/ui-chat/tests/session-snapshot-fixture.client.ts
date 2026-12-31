@@ -7,7 +7,7 @@
  * runtime.
  */
 
-import type { SessionSnapshot } from '@deepseek-ai/dsh-api-session-controller/client'
+import { EMPTY_INBOX_DISPLAY, type SessionSnapshot } from '@deepseek-ai/dsh-api-session-controller/client'
 import { SessionSeq, type SessionId } from '@deepseek-ai/dsh-session/types'
 
 const SID = 's1' as SessionId
@@ -16,7 +16,7 @@ const SID = 's1' as SessionId
 export function sessionSnapshotFixture(overrides: Partial<SessionSnapshot> = {}): SessionSnapshot {
   return {
     sessionId: SID,
-    pendingSubmissions: [],
+    inbox: EMPTY_INBOX_DISPLAY,
     running: false,
     removed: false,
     subagent: null,

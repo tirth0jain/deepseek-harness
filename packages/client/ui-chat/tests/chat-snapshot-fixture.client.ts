@@ -500,7 +500,7 @@ export function chatSnapshotFixture(input: ChatFixtureInput = {}, previous?: Cha
     const tokenUsage = input.turnUsages?.get(turnNumber)
     // The real Definition folds these from the Turn's Assistant nodes; the
     // fixture mirrors that fold because it builds Node data directly.
-    const metrics = deriveTurnMetrics(legacy.nodes).get(turnNumber)
+    const metrics = deriveTurnMetrics(messages).get(turnNumber)
     const tailData = {
       turn: turnNumber,
       seq: endSeq,

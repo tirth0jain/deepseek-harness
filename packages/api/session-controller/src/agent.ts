@@ -170,7 +170,7 @@ export class ApiSessionAgentController {
    * @param options - the exact create options, including lineage meta.
    * @returns the live Agent.
    */
-  async createOwned(options: CreateAgentOptions): Promise<Agent> {
+  async createOwned(options: CreateAgentOptions & { readonly sessionId: SessionId }): Promise<Agent> {
     return this.own(options.sessionId, await this.ctx.agents.create(options))
   }
 

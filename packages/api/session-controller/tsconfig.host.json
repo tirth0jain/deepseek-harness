@@ -65,7 +65,7 @@
       "path": "../../identity/session-scope"
     },
     {
-      "path": "../../context/file-reference"
+      "path": "../../context/file-reference/tsconfig.host.json"
     },
     {
       "path": "../../attachment/attachment"

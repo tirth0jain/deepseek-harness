@@ -72,7 +72,7 @@ describe('Session handoff seeding', () => {
     } as Partial<Agent> as Agent
 
     const steer = vi.fn()
-    const createOwned = vi.fn(async (options: CreateAgentOptions) => {
+    const createOwned = vi.fn(async (options: CreateAgentOptions & { readonly sessionId: SessionId }) => {
       await createLiveSession(ctx, {
         id: options.sessionId,
         ...options.meta === undefined ? {} : { meta: options.meta },

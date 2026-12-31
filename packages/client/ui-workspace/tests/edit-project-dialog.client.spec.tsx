@@ -92,7 +92,7 @@ async function bench(options: BenchOptions = {}) {
   await runtime.workspaces.setEnvironments(options.environments ?? [app, docs])
 
   const request = createSnapshotStore<WorkspaceId | null>(null)
-  const hostInfo = createSnapshotStore<RemoteHostFacts>({ home: options.home, isLoopback: true })
+  const hostInfo = createSnapshotStore<RemoteHostFacts>({ home: options.home, isLoopback: true, canWriteSettings: true })
   // Live occupancy of the entry's own hole, read as the plugin's apply reads it.
   const directoryFlow: HostObservable<boolean> = {
     getSnapshot: () => runtime.slots.entries(DIRECTORY_FLOW).length > 0,

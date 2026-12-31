@@ -1043,7 +1043,6 @@ export const ru = {
   'installationDirectory.body': 'Выбранная папка находится в каталоге установки DSH. При обновлении DSH каталог установки заменяется целиком, поэтому сохранённые здесь файлы могут быть потеряны.',
   'installationDirectory.proceed': 'Всё равно добавить',
   'rename': 'Переименовать',
-  'rename.workspace.title': 'Переименовать рабочую область',
   'rename.session.title': 'Переименовать сессию',
   'field.workspaceName': 'Название рабочего пространства',
   'field.sessionName': 'Название сессии',

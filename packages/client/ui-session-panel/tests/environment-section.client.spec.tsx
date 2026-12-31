@@ -70,7 +70,7 @@ async function bench(options: BenchOptions = {}) {
   runtime.ctx.provide('locale', locale)
   runtime.slots.installLocale(locale)
   runtime.ctx.provide('shortcuts', { catalog: createSnapshotStore([]) })
-  runtime.remote.$host = { home: '/Users/me', isLoopback: true }
+  runtime.remote.$host = { home: '/Users/me', isLoopback: true, canWriteSettings: true }
   await runtime.mount({ inject: [...injectMenus], apply: applyMenus }, syncedConfig({ resolutionTimeoutMs: 1000 }))
   const editProject = vi.fn<(workspaceId: WorkspaceId) => void>()
   if (options.workspaceUi !== false) runtime.ctx.provide('uiWorkspace', { editProject } as never)
