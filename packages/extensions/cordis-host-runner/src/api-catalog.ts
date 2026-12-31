@@ -12701,7 +12701,7 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   },
   {
     name: 'SessionAttachmentDownloadRequest',
-    declaration: 'export interface SessionAttachmentDownloadRequest {\n    readonly sessionId: SessionId;\n    readonly attachmentId: AttachmentIdType;\n}',
+    declaration: 'export interface SessionAttachmentDownloadRequest {\n    readonly sessionId: SessionId;\n    readonly attachmentId: AttachmentId;\n}',
   },
   {
     name: 'SessionAttachmentRequest',
