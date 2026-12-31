@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { IconCheckOutlineRegular, IconRefreshOutlineRegular } from './icons/index.tsx'
+import { IconCheckOutlineRegular, IconRefreshOutlineRegular } from './contract/icons/index.tsx'
 import { StateDot } from './StateDot.tsx'
 import css from './ConnectionIndicator.module.css'
 

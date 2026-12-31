@@ -5,12 +5,12 @@ import type { PDFDocumentProxy } from 'pdfjs-dist'
 
 const api = vi.hoisted(() => ({ getDocument: vi.fn(), createWorker: vi.fn(), destroyBridge: vi.fn() }))
 vi.mock('pdfjs-dist', () => ({ getDocument: api.getDocument, PDFWorker: { create: api.createWorker } }))
-vi.mock('../src/client/pdf/assets.ts', () => ({
+vi.mock('../src/client/contract/pdf/assets.ts', () => ({
   workerSource: 'export const WorkerMessageHandler = {}',
   createPdfBinaryDataFactory: () => class { fetch() { return Promise.resolve(new Uint8Array()) } },
 }))
-import { openPdf, type PdfSession } from '../src/client/pdf/runtime.ts'
-import { PdfWorkerFailure } from '../src/client/pdf/errors.ts'
+import { openPdf, type PdfSession } from '../src/client/contract/pdf/runtime.ts'
+import { PdfWorkerFailure } from '../src/client/contract/pdf/errors.ts'
 
 const NativeURL = URL
 const workers: ControlledWorker[] = []

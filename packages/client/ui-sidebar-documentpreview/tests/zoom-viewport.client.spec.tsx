@@ -3,8 +3,8 @@
 import { useState, type CSSProperties } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { fitWidthZoom, ZoomViewport, zoomSurfaceClass, type ZoomApplyOptions } from '../src/client/zoom/ZoomViewport.tsx'
-import { FIT_WIDTH, type ZoomLabels, type ZoomPreference } from '../src/client/zoom/types.ts'
+import { fitWidthZoom, ZoomViewport, zoomSurfaceClass, type ZoomApplyOptions } from '../src/client/contract/zoom/ZoomViewport.tsx'
+import { FIT_WIDTH, type ZoomLabels, type ZoomPreference } from '../src/client/contract/zoom/types.ts'
 
 const LABELS: ZoomLabels = {
   controls: 'Zoom controls',

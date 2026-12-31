@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { CodeBlock } from '../src/client/markdown/CodeBlock.tsx'
-import { MarkdownText } from '../src/client/markdown/MarkdownText.tsx'
+import { CodeBlock } from '../src/client/contract/markdown/CodeBlock.tsx'
+import { MarkdownText } from '../src/client/contract/markdown/MarkdownText.tsx'
 import { ReadBlock } from '../src/client/ReadBlock.tsx'
 import { DiffBlock } from '../src/client/DiffBlock.tsx'
 import { diffBlockLabels, readBlockLabels } from './labels.client.ts'
@@ -101,7 +101,7 @@ describe('code-card controls', () => {
 
   it('prevents text selection on code-card headers and standalone code banners', () => {
     const codeCardCss = readFileSync(resolve(import.meta.dirname, '../src/client/CodeCard.module.css'), 'utf8')
-    const codeBlockCss = readFileSync(resolve(import.meta.dirname, '../src/client/markdown/CodeBlock.module.css'), 'utf8')
+    const codeBlockCss = readFileSync(resolve(import.meta.dirname, '../src/client/contract/markdown/CodeBlock.module.css'), 'utf8')
     expect(codeCardCss).toMatch(/\.header\s*\{[^}]*-webkit-user-select:\s*none;[^}]*user-select:\s*none;/)
     expect(codeBlockCss).toMatch(/\.banner\s*\{[^}]*-webkit-user-select:\s*none;[^}]*user-select:\s*none;/)
   })

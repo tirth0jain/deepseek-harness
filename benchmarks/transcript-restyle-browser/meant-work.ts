@@ -10,7 +10,7 @@ const SESSION_PANEL = [
 export const MESSAGE_ACTIONS = 'ui-chat/src/client/chat/MessageIconActions.module.css'
 /** The stylesheets of a Turn that an operation inserts. */
 const INSERTED_TURN = [
-  'ui-primitives/src/client/markdown/MarkdownText.module.css',
+  'ui-primitives/src/client/contract/markdown/MarkdownText.module.css',
   MESSAGE_ACTIONS,
   'ui-chat/src/client/chat/TurnTailNodeView.module.css',
 ]
@@ -40,7 +40,7 @@ const FOLLOWING_WIDTH = `${MOVING_CONTROLS}, ${COMPACTED_PARTS}`
 const LEFT_SIDEBAR = {
   within: AREA_ROOTS['left Sidebar'],
   only: `${FOLLOWING_WIDTH}, [data-side="sidebar"], :has(> [data-rightbar-col])`,
-  stylesheets: ['ui-sidebar/src/client/SidebarRoot.module.css', 'ui-workspace/src/client/rows/WorkspaceBrowser.module.css'],
+  stylesheets: ['ui-sidebar/src/client/SidebarRoot.module.css', 'ui-workspace/src/client/contract/rows/WorkspaceBrowser.module.css'],
 }
 
 /** The elements and `:has()` stylesheets that an operation is meant to change or evaluate. The controls that it presses are always included. */

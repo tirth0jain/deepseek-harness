@@ -1,5 +1,5 @@
-import type { ToolFileInjected } from '../file-menu.ts'
-import { toolFileInject } from '../file-menu.ts'
+import type { ToolFileInjected } from '../../contract/file-menu.ts'
+import { toolFileInject } from '../../contract/file-menu.ts'
 import type { Context } from '@deepseek-ai/cordis'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ToolCallViewProps } from '../../contract/slots.ts'

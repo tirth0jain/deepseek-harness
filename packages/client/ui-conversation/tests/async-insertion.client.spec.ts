@@ -2,7 +2,7 @@
 import { Context } from '@deepseek-ai/cordis'
 import { UNDO_COMMAND } from 'lexical'
 import { expect, it, vi } from 'vitest'
-import { SessionInputShell } from '../src/client/input/facade.ts'
+import { SessionInputShell } from '../src/client/contract/input/facade.ts'
 
 function shell(): SessionInputShell {
   return new SessionInputShell({ actx: new Context(), defaultSink: vi.fn(), commandAttachments: {

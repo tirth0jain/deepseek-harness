@@ -9,15 +9,15 @@ import clsx from 'clsx'
 import { IconCloseOutlineRegular, IconPanelLeftOutlineRegular, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { DockIntents, DockLabels, TabRenderer } from '../contract/adapter.ts'
 import type { FloatRect, LayoutState, PaneId, TabId, TabRecord } from '../contract/types.ts'
-import { FLOAT_MIN_SIZE } from '../engine/constraints.ts'
+import { FLOAT_MIN_SIZE } from '../contract/engine/constraints.ts'
 import {
   boundedResize, FLOAT_RESISTANCE, legalFloatRect, movedRect, resistedRect, resizedRect, unresistedRect, type FloatBounds,
-} from '../engine/geometry.ts'
+} from '../contract/engine/geometry.ts'
 import {
   launchVelocity, SPRING_DEADLINE_MS, SPRING_MAX_FRAME_MS, SPRING_MAX_VELOCITY, SPRING_STALL_MS, springSettled, stepSpring,
   type SpringAxis,
-} from '../engine/spring.ts'
-import { floatRect, getPane, getTab, onlyTabId } from '../engine/tree.ts'
+} from '../contract/engine/spring.ts'
+import { floatRect, getPane, getTab, onlyTabId } from '../contract/engine/tree.ts'
 import { useGesture } from './pointer.ts'
 import { TabBody } from './TabBody.tsx'
 import { TabTitle } from './TabTitle.tsx'

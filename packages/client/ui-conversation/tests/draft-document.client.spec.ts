@@ -10,13 +10,13 @@ import type {
   CommandClaim, DraftAttachmentId, InputTriggerController, PickOutcome, SubmitOutcome,
 } from '../src/client/contract/input.ts'
 import { parseStoredDraft, resolveDraftInput, snapshotDraft } from '../src/client/draft.ts'
-import { scanTextRefs } from '../src/client/input/decorations.ts'
-import { ReferenceChipNode } from '../src/client/input/editor/chip-node.tsx'
-import { CommandChipNode } from '../src/client/input/editor/command-chip-node.tsx'
-import { QuoteNode } from '../src/client/input/editor/QuoteNode.tsx'
-import { $selectDetectSpan } from '../src/client/input/editor/span-map.ts'
-import { TextRefNode } from '../src/client/input/editor/text-ref.ts'
-import { SessionInputShell, type SessionInputDeps } from '../src/client/input/facade.ts'
+import { scanTextRefs } from '../src/client/contract/input/decorations.ts'
+import { ReferenceChipNode } from '../src/client/contract/input/editor/chip-node.tsx'
+import { CommandChipNode } from '../src/client/contract/input/editor/command-chip-node.tsx'
+import { QuoteNode } from '../src/client/contract/input/editor/QuoteNode.tsx'
+import { $selectDetectSpan } from '../src/client/contract/input/editor/span-map.ts'
+import { TextRefNode } from '../src/client/contract/input/editor/text-ref.ts'
+import { SessionInputShell, type SessionInputDeps } from '../src/client/contract/input/facade.ts'
 
 type ReferenceContent = Omit<DraftReference, 'offset' | 'length'>
 

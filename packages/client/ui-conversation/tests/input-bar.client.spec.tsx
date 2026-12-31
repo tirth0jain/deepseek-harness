@@ -28,8 +28,8 @@ import { zh as commonZh } from '@deepseek-ai/dsh-client-locale/src/locales/zh.ts
 import type { Context } from '@deepseek-ai/cordis'
 import type { SessionId, SessionSeq } from '@deepseek-ai/dsh-session/types'
 import type { SubmitOutcome } from '../src/client/contract/input.ts'
-import { SessionInputShell } from '../src/client/input/facade.ts'
-import { $replaceDetectSpanWithText, $selectDetectSpan } from '../src/client/input/editor/span-map.ts'
+import { SessionInputShell } from '../src/client/contract/input/facade.ts'
+import { $replaceDetectSpanWithText, $selectDetectSpan } from '../src/client/contract/input/editor/span-map.ts'
 import type {
   ComposerAttachment, ComposerAttachmentsOwnerProps, ComposerFileIntake, DraftFileUploads, InputActivityOwnerProps,
   InputPlaceholderOwnerProps,
@@ -38,7 +38,7 @@ import type { DraftAttachmentId } from '../src/client/contract/input.ts'
 import { InputBar } from '../src/client/skeleton/InputBar.tsx'
 import type { InputBarProps } from '../src/client/skeleton/InputBar.tsx'
 import { en, zh } from '../src/client/locales.ts'
-import { createComposerFileIntake } from '../src/client/input/file-intake.ts'
+import { createComposerFileIntake } from '../src/client/contract/input/file-intake.ts'
 
 // Every fixture carries the resource hook the resources plugin merges into GlobalStandardProps.
 const useResource = (() => ({ status: 'none' as const, value: undefined, failure: undefined })) as GlobalStandardProps['useResource']

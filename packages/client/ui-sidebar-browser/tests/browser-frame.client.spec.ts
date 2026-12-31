@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { IframeImpl } from '../src/client/browser/IframeImpl.ts'
-import { IframePresentation } from '../src/client/view/IframePresentation.ts'
+import { IframeImpl } from '../src/client/contract/browser/IframeImpl.ts'
+import { IframePresentation } from '../src/client/contract/view/IframePresentation.ts'
 
 const frames: IframeImpl[] = []
 

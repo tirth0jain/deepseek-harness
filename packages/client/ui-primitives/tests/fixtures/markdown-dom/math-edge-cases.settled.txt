@@ -1,4 +1,4 @@
-<div class="_markdown_a633fb">
+<div class="_markdown_24c723">
   <p>
     #text "Trusted commands stay off: "
     <span class="katex">
@@ -20,7 +20,7 @@
     #text "."
   <p>
     #text "A formula that does not parse stays text: $\\frac{$"
-  <div class="_tableScroll_a633fb _tableFill_a633fb">
+  <div class="_tableScroll_24c723 _tableFill_24c723">
     <table>
       <thead>
         <tr>

@@ -8,7 +8,7 @@ import { buildRenderApp } from './app.tsx'
 import { createDocumentPortal } from './document-portal.tsx'
 import { bindDocumentViewport } from './document-viewport.ts'
 import { RootErrorCapture } from './root-errors.ts'
-import { DocumentStyles } from './styles/document-styles.ts'
+import { DocumentStyles } from './contract/styles/document-styles.ts'
 
 interface BootSnapshot {
   className: string

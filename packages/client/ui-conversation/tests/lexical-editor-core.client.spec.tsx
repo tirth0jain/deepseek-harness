@@ -16,18 +16,18 @@ import type { ReferenceInsert } from '../src/client/contract/draft-editor.ts'
 import type { CommandClaim } from '../src/client/contract/input.ts'
 import {
   $createReferenceChipNode, $isReferenceChipNode, ReferenceChipNode,
-} from '../src/client/input/editor/chip-node.tsx'
+} from '../src/client/contract/input/editor/chip-node.tsx'
 import {
   $createCommandChipNode, $isCommandChipNode, CommandChipNode, registerCommandChipSeat,
-} from '../src/client/input/editor/command-chip-node.tsx'
-import { TextRefNode } from '../src/client/input/editor/text-ref.ts'
-import type { SerializedReferenceChipNode } from '../src/client/input/editor/chip-node.tsx'
+} from '../src/client/contract/input/editor/command-chip-node.tsx'
+import { TextRefNode } from '../src/client/contract/input/editor/text-ref.ts'
+import type { SerializedReferenceChipNode } from '../src/client/contract/input/editor/chip-node.tsx'
 import {
   $composerLayout, $detectOffsetOfPoint, $projectComposer, ATOMIC_CHAR,
-} from '../src/client/input/editor/projection.ts'
+} from '../src/client/contract/input/editor/projection.ts'
 import {
   $replaceDetectSpanWithNodes, $replaceDetectSpanWithText,
-} from '../src/client/input/editor/span-map.ts'
+} from '../src/client/contract/input/editor/span-map.ts'
 
 const SESSION_REF: ReferenceInsert = {
   source: 'session-reference',

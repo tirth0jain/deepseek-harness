@@ -7,7 +7,7 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { ComposerBlock } from '../src/client/contract/composer-blocks.ts'
 import type { ReferenceInsert } from '../src/client/contract/draft-editor.ts'
 import type { SubmitOutcome } from '../src/client/contract/input.ts'
-import { SessionInputShell } from '../src/client/input/facade.ts'
+import { SessionInputShell } from '../src/client/contract/input/facade.ts'
 
 const reference: ReferenceInsert = {
   source: 'reference', ref: '@"/work/a b.md"', label: 'a b.md', appearance: 'file', clipboardText: '@"/work/a b.md"',

@@ -20,7 +20,7 @@
     "rules": {
       "ui-conversation/src/client/skeleton/ConversationRoot.module.css .header:where(:not(:has(.tabs)))": "any change inside the header evaluates it",
       "ui-conversation/src/client/skeleton/ConversationRoot.module.css .titleCluster:has(+ .headerUtilities:empty)": "any change inside the header evaluates it",
-      "ui-primitives/src/client/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only",
+      "ui-primitives/src/client/contract/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only",
       "ui-primitives/src/client/useRetryMenu.module.css button:disabled:has(.feedback)": "the only key of its subject is the tag `button`, so every restyled button evaluates it; it searches a disabled one"
     }
   },
@@ -60,13 +60,13 @@
     "rules": {
       "ui-chat/src/client/chat/ChatView.module.css .asideSlot:has([data-session-panel-moving])": "the slot inherits the changed `--dsh-chat-content-width` and evaluates its rules again; it searches every descendant",
       "ui-conversation/src/client/skeleton/ConversationRoot.module.css .header:where(:not(:has(.tabs)))": "any change inside the header evaluates it",
-      "ui-primitives/src/client/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only",
+      "ui-primitives/src/client/contract/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only",
       "ui-primitives/src/client/useRetryMenu.module.css button:disabled:has(.feedback)": "the only key of its subject is the tag `button`, so every restyled button evaluates it; it searches a disabled one"
     }
   },
   "collapse a Tool card": {
     "rules": {
-      "ui-primitives/src/client/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only",
+      "ui-primitives/src/client/contract/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only",
       "ui-primitives/src/client/useRetryMenu.module.css button:disabled:has(.feedback)": "the only key of its subject is the tag `button`, so every restyled button evaluates it; it searches a disabled one"
     }
   },
@@ -79,7 +79,7 @@
       }
     },
     "rules": {
-      "ui-primitives/src/client/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only",
+      "ui-primitives/src/client/contract/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only",
       "ui-primitives/src/client/useRetryMenu.module.css button:disabled:has(.feedback)": "the only key of its subject is the tag `button`, so every restyled button evaluates it; it searches a disabled one"
     }
   },
@@ -102,7 +102,7 @@
       }
     },
     "rules": {
-      "ui-primitives/src/client/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only",
+      "ui-primitives/src/client/contract/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only",
       "ui-primitives/src/client/useRetryMenu.module.css button:disabled:has(.feedback)": "the only key of its subject is the tag `button`, so every restyled button evaluates it; it searches a disabled one"
     }
   },
@@ -210,18 +210,18 @@
       }
     },
     "rules": {
-      "ui-primitives/src/client/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only"
+      "ui-primitives/src/client/contract/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only"
     }
   },
   "expand a Tool card": {
     "rules": {
-      "ui-primitives/src/client/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only",
+      "ui-primitives/src/client/contract/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only",
       "ui-primitives/src/client/useRetryMenu.module.css button:disabled:has(.feedback)": "the only key of its subject is the tag `button`, so every restyled button evaluates it; it searches a disabled one"
     }
   },
   "expand a Tool group": {
     "rules": {
-      "ui-primitives/src/client/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only",
+      "ui-primitives/src/client/contract/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only",
       "ui-primitives/src/client/useRetryMenu.module.css button:disabled:has(.feedback)": "the only key of its subject is the tag `button`, so every restyled button evaluates it; it searches a disabled one"
     }
   },
@@ -234,7 +234,7 @@
       }
     },
     "rules": {
-      "ui-primitives/src/client/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only",
+      "ui-primitives/src/client/contract/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only",
       "ui-primitives/src/client/useRetryMenu.module.css button:disabled:has(.feedback)": "the only key of its subject is the tag `button`, so every restyled button evaluates it; it searches a disabled one"
     }
   },
@@ -257,7 +257,7 @@
       }
     },
     "rules": {
-      "ui-primitives/src/client/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only",
+      "ui-primitives/src/client/contract/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only",
       "ui-primitives/src/client/useRetryMenu.module.css button:disabled:has(.feedback)": "the only key of its subject is the tag `button`, so every restyled button evaluates it; it searches a disabled one"
     }
   },
@@ -276,7 +276,7 @@
     },
     "rules": {
       "ui-chat/src/client/chat/ChatView.module.css .asideSlot:has([data-session-panel-moving])": "the slot inherits the changed `--dsh-composer-height` and evaluates its rules again; it searches every descendant",
-      "ui-primitives/src/client/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only",
+      "ui-primitives/src/client/contract/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only",
       "ui-primitives/src/client/useRetryMenu.module.css button:disabled:has(.feedback)": "the only key of its subject is the tag `button`, so every restyled button evaluates it; it searches a disabled one"
     }
   },
@@ -285,11 +285,11 @@
       "Session list": {
         "count": 2,
         "of": 179,
-        "cause": "ui-workspace/src/client/rows/WorkspaceBrowser.module.css: `.listArea[data-sidebar-scrollbar-quiet]` changes the thumb colours; `.treeBody` resets them for the rows"
+        "cause": "ui-workspace/src/client/contract/rows/WorkspaceBrowser.module.css: `.listArea[data-sidebar-scrollbar-quiet]` changes the thumb colours; `.treeBody` resets them for the rows"
       }
     },
     "rules": {
-      "ui-primitives/src/client/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only",
+      "ui-primitives/src/client/contract/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only",
       "ui-primitives/src/client/useRetryMenu.module.css button:disabled:has(.feedback)": "the only key of its subject is the tag `button`, so every restyled button evaluates it; it searches a disabled one"
     }
   },
@@ -298,7 +298,7 @@
       "transcript": {
         "count": 670,
         "of": 17317,
-        "cause": "ten elements in each earlier or later Turn, through sibling rules that match any row after an insertion: `[data-chat-flow-key]` in ui-chat/src/client/chat/ChatView.module.css and ChatGroupSeat.module.css, `~ [data-slot-item]` in ui-chat/src/client/chat/TurnTailNodeView.module.css and ui-settings-general/src/client/GeneralSection.module.css, and `:where(h4, h5, h6) + :where(ul, ol)` in ui-primitives/src/client/markdown/MarkdownText.module.css"
+        "cause": "ten elements in each earlier or later Turn, through sibling rules that match any row after an insertion: `[data-chat-flow-key]` in ui-chat/src/client/chat/ChatView.module.css and ChatGroupSeat.module.css, `~ [data-slot-item]` in ui-chat/src/client/chat/TurnTailNodeView.module.css and ui-settings-general/src/client/GeneralSection.module.css, and `:where(h4, h5, h6) + :where(ul, ol)` in ui-primitives/src/client/contract/markdown/MarkdownText.module.css"
       }
     },
     "rules": {
@@ -331,7 +331,7 @@
     "rules": {
       "ui-conversation/src/client/skeleton/ConversationRoot.module.css .header:where(:not(:has(.tabs)))": "any change inside the header evaluates it",
       "ui-conversation/src/client/skeleton/ConversationRoot.module.css .titleCluster:has(+ .headerUtilities:empty)": "any change inside the header evaluates it",
-      "ui-primitives/src/client/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only",
+      "ui-primitives/src/client/contract/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only",
       "ui-primitives/src/client/useRetryMenu.module.css button:disabled:has(.feedback)": "the only key of its subject is the tag `button`, so every restyled button evaluates it; it searches a disabled one"
     }
   },
@@ -340,7 +340,7 @@
       "Session list": {
         "count": 2,
         "of": 179,
-        "cause": "ui-workspace/src/client/rows/WorkspaceBrowser.module.css: `.listArea[data-sidebar-scrollbar-quiet]` changes the thumb colours; `.treeBody` resets them for the rows"
+        "cause": "ui-workspace/src/client/contract/rows/WorkspaceBrowser.module.css: `.listArea[data-sidebar-scrollbar-quiet]` changes the thumb colours; `.treeBody` resets them for the rows"
       }
     },
     "rules": {
@@ -383,7 +383,7 @@
     "rules": {
       "ui-chat/src/client/chat/ChatView.module.css .asideSlot:has([data-session-panel-moving])": "the slot inherits the changed `--dsh-chat-content-width` and evaluates its rules again; it searches every descendant",
       "ui-conversation/src/client/skeleton/ConversationRoot.module.css .header:where(:not(:has(.tabs)))": "any change inside the header evaluates it",
-      "ui-primitives/src/client/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only",
+      "ui-primitives/src/client/contract/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only",
       "ui-primitives/src/client/useRetryMenu.module.css button:disabled:has(.feedback)": "the only key of its subject is the tag `button`, so every restyled button evaluates it; it searches a disabled one"
     }
   },
@@ -392,7 +392,7 @@
       "Session list": {
         "count": 9,
         "of": 179,
-        "cause": "ui-workspace/src/client/rows/Rows.module.css: `html[data-input-modality='keyboard'] .sessionRow:focus-within` invalidates `.rowActions` and `.rowResting` even in rows without focus"
+        "cause": "ui-workspace/src/client/contract/rows/Rows.module.css: `html[data-input-modality='keyboard'] .sessionRow:focus-within` invalidates `.rowActions` and `.rowResting` even in rows without focus"
       }
     },
     "rules": {
@@ -424,9 +424,9 @@
     },
     "rules": {
       "ui-chat/src/client/chat/ChatView.module.css .asideSlot:has([data-session-panel-moving])": "the slot inherits the changed `--dsh-chat-content-width` and evaluates its rules again; it searches every descendant",
-      "ui-primitives/src/client/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only",
+      "ui-primitives/src/client/contract/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only",
       "ui-primitives/src/client/useRetryMenu.module.css button:disabled:has(.feedback)": "the only key of its subject is the tag `button`, so every restyled button evaluates it; it searches a disabled one",
-      "ui-workspace/src/client/rows/WorkspaceBrowser.module.css .root:not(.rail):has(.searchExpanded)": "the root depends on the window width"
+      "ui-workspace/src/client/contract/rows/WorkspaceBrowser.module.css .root:not(.rail):has(.searchExpanded)": "the root depends on the window width"
     }
   },
   "scroll": {
@@ -438,7 +438,7 @@
       }
     },
     "rules": {
-      "ui-primitives/src/client/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only",
+      "ui-primitives/src/client/contract/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only",
       "ui-primitives/src/client/useRetryMenu.module.css button:disabled:has(.feedback)": "the only key of its subject is the tag `button`, so every restyled button evaluates it; it searches a disabled one"
     }
   },
@@ -462,24 +462,24 @@
       "left Sidebar": {
         "count": 1,
         "of": 159,
-        "cause": "ui-workspace/src/client/rows/WorkspaceBrowser.module.css: `.root:not(.rail):has(.searchExpanded)` is evaluated after any change inside the Sidebar"
+        "cause": "ui-workspace/src/client/contract/rows/WorkspaceBrowser.module.css: `.root:not(.rail):has(.searchExpanded)` is evaluated after any change inside the Sidebar"
       },
       "transcript": {
         "count": 790,
         "of": 20331,
-        "cause": "ten elements in each earlier or later Turn, through sibling rules that match any row after an insertion: `[data-chat-flow-key]` in ui-chat/src/client/chat/ChatView.module.css and ChatGroupSeat.module.css, `~ [data-slot-item]` in ui-chat/src/client/chat/TurnTailNodeView.module.css and ui-settings-general/src/client/GeneralSection.module.css, and `:where(h4, h5, h6) + :where(ul, ol)` in ui-primitives/src/client/markdown/MarkdownText.module.css"
+        "cause": "ten elements in each earlier or later Turn, through sibling rules that match any row after an insertion: `[data-chat-flow-key]` in ui-chat/src/client/chat/ChatView.module.css and ChatGroupSeat.module.css, `~ [data-slot-item]` in ui-chat/src/client/chat/TurnTailNodeView.module.css and ui-settings-general/src/client/GeneralSection.module.css, and `:where(h4, h5, h6) + :where(ul, ol)` in ui-primitives/src/client/contract/markdown/MarkdownText.module.css"
       }
     },
     "rules": {
       "ui-conversation/src/client/skeleton/ConversationRoot.module.css .header:where(:not(:has(.tabs)))": "any change inside the header evaluates it",
       "ui-conversation/src/client/skeleton/ConversationRoot.module.css .titleCluster:has(+ .headerUtilities:empty)": "any change inside the header evaluates it",
       "ui-primitives/src/client/useRetryMenu.module.css button:disabled:has(.feedback)": "the only key of its subject is the tag `button`, so every restyled button evaluates it; it searches a disabled one",
-      "ui-workspace/src/client/rows/WorkspaceBrowser.module.css .root:not(.rail):has(.searchExpanded)": "any change inside the Sidebar evaluates it; it searches every descendant"
+      "ui-workspace/src/client/contract/rows/WorkspaceBrowser.module.css .root:not(.rail):has(.searchExpanded)": "any change inside the Sidebar evaluates it; it searches every descendant"
     }
   },
   "type": {
     "rules": {
-      "ui-primitives/src/client/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only"
+      "ui-primitives/src/client/contract/markdown/MarkdownText.module.css .compact .md-code-block > div:has(> [data-code-block-banner])": "the only key of its subject is the tag `div`: after each layout Chromium styles the custom scrollbar of a scrolling `div` and evaluates it there; it searches children only"
     }
   },
   "win32: collapse the left Sidebar": {

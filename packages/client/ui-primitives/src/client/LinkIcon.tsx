@@ -6,9 +6,9 @@ import type { ReactNode } from 'react'
 import { classifyFileType, fileExtension } from './FileTypeIcon.tsx'
 import { isCodeFileType, isLinkCodeExtension } from './code-file-types.ts'
 import { siteGlyph } from './SiteGlyph.tsx'
-import { ICON_MEDIUM_STROKE, ICON_REGULAR_STROKE } from './icons/index.tsx'
-import type { IconProps } from './icons/props.ts'
-import { CodeBracketsArtwork, FolderCloseArtwork, GlobeOutlineArtwork } from './icons/shared-artwork.tsx'
+import { ICON_MEDIUM_STROKE, ICON_REGULAR_STROKE } from './contract/icons/index.tsx'
+import type { IconProps } from './contract/icons/props.ts'
+import { CodeBracketsArtwork, FolderCloseArtwork, GlobeOutlineArtwork } from './contract/icons/shared-artwork.tsx'
 
 /** Link categories with distinct leading glyphs. */
 export type LinkIconKind = 'url' | 'folder' | 'code' | 'image' | 'document' | 'other'

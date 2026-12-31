@@ -3,7 +3,7 @@ import { useRef } from 'react'
 import type { CSSProperties } from 'react'
 import css from './StateDot.module.css'
 import { useOngoingLoaderClock } from './useOngoingLoaderClock.ts'
-import { IconCheckOutlineRegular } from './icons/index.tsx'
+import { IconCheckOutlineRegular } from './contract/icons/index.tsx'
 
 /**
  * State semantic: green done / amber user-attention / tertiary-grey loading /

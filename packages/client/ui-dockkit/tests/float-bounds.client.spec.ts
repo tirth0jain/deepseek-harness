@@ -6,8 +6,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   boundedResize, FLOAT_RESISTANCE, legalFloatRect, resistedRect, unresistedRect,
-} from '../src/client/engine/geometry.ts'
-import type { FloatBounds } from '../src/client/engine/geometry.ts'
+} from '../src/client/contract/engine/geometry.ts'
+import type { FloatBounds } from '../src/client/contract/engine/geometry.ts'
 import { FLOAT_MIN_SIZE } from '../src/client/index.ts'
 
 const VIEWPORT: FloatBounds = { top: 0, width: 1000, height: 800 }

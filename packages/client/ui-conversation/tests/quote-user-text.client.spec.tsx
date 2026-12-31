@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { formatQuoteText } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { parseStoredDraft } from '../src/client/draft.ts'
-import { serializeDraftPrompt } from '../src/client/input/prompt.ts'
+import { serializeDraftPrompt } from '../src/client/contract/input/prompt.ts'
 
 describe('quote draft spans', () => {
   it('validates canonical clipboard text and refuses overlapping references or empty quotes', () => {

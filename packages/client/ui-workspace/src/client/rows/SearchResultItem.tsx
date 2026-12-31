@@ -10,7 +10,7 @@ import { abbreviateHomePath } from '@deepseek-ai/dsh-util-workspace-path'
 import type { WorkspaceBrowserProps } from '../contract/slots.ts'
 import { PHRASE_GAP, type SearchResultNode } from '../tree.ts'
 import { SessionHoverContent, SessionStatusDots, sessionStatuses, type RowTranslate } from './Rows.tsx'
-import css from './Rows.module.css'
+import css from '../contract/rows/Rows.module.css'
 /**
  * One flat search result: the title plus either a content excerpt with its
  * matches marked or, for a title, Workspace, or id match, the Workspace label.

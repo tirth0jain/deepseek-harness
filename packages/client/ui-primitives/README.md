@@ -189,11 +189,11 @@ The package enforces one separation: presentational React atoms with zero Cordis
 | File | Role |
 |---|---|
 | [`src/client/index.ts`](src/client/index.ts) | Public atom exports |
-| [`src/client/markdown/`](src/client/markdown/) | Markdown and math pipeline: micromark parsing, KaTeX typesetting, incremental streaming renderer, `CodeBlock`/`JsonBlock` |
+| [`src/client/contract/markdown/`](src/client/contract/markdown/) | Markdown and math pipeline: micromark parsing, KaTeX typesetting, incremental streaming renderer, `CodeBlock`/`JsonBlock` |
 | [`src/client/TerminalBlock.tsx`](src/client/TerminalBlock.tsx) | ANSI escape parsing (`anser`) and terminal card rendering |
 | [`src/client/ReadBlock.tsx`](src/client/ReadBlock.tsx) / [`src/client/DiffBlock.tsx`](src/client/DiffBlock.tsx) | Read and diff cards |
 | [`src/client/SearchBlock.tsx`](src/client/SearchBlock.tsx) / [`src/client/WebBlock.tsx`](src/client/WebBlock.tsx) | Search and web-retrieval cards |
-| [`src/client/icons/`](src/client/icons/) | Default product glyph artwork, its `ICON_SYMBOLS` sprite documents, and the size-neutral `Regular` and `Medium` components that reference those symbols |
+| [`src/client/contract/icons/`](src/client/contract/icons/) | Default product glyph artwork, its `ICON_SYMBOLS` sprite documents, and the size-neutral `Regular` and `Medium` components that reference those symbols |
 | [`src/client/code-highlighting.ts`](src/client/code-highlighting.ts) | Shared filename grammar selection and lazy line highlighting |
 | [`src/client/input-modality.ts`](src/client/input-modality.ts) | Document-wide input modality published on `<html>` |
 | [`src/client/plugin-artwork.tsx`](src/client/plugin-artwork.tsx) | Fixed-palette plugin artwork with per-instance SVG def ids |

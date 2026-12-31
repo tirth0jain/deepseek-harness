@@ -22,11 +22,11 @@ import type { SubmitAttachment, SubmitOutcome } from '../src/client/contract/inp
 import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
 import { zh as commonZh } from '@deepseek-ai/dsh-client-locale/src/locales/zh.ts'
 import type { DraftAttachmentId } from '../src/client/contract/input.ts'
-import { SessionInputShell } from '../src/client/input/facade.ts'
+import { SessionInputShell } from '../src/client/contract/input/facade.ts'
 import { InputBar } from '../src/client/skeleton/InputBar.tsx'
 import type { InputBarProps } from '../src/client/skeleton/InputBar.tsx'
 import { zh } from '../src/client/locales.ts'
-import { createComposerFileIntake } from '../src/client/input/file-intake.ts'
+import { createComposerFileIntake } from '../src/client/contract/input/file-intake.ts'
 
 // Every fixture carries the resource hook the resources plugin merges into GlobalStandardProps.
 const useResource = (() => ({ status: 'none' as const, value: undefined, failure: undefined })) as GlobalStandardProps['useResource']

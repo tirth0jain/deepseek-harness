@@ -15,9 +15,9 @@ import {
 import { registerPlainText } from '@lexical/plain-text'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import type { CommandClaim, InputTriggerController, SubmitOutcome } from '../src/client/contract/input.ts'
-import { registerComposerKeymap } from '../src/client/input/editor/keymap.ts'
-import { installDraftKeymap } from '../src/client/input/editor/view-binding.ts'
-import { SessionInputShell, type SessionInputDeps } from '../src/client/input/facade.ts'
+import { registerComposerKeymap } from '../src/client/contract/input/editor/keymap.ts'
+import { installDraftKeymap } from '../src/client/contract/input/editor/view-binding.ts'
+import { SessionInputShell, type SessionInputDeps } from '../src/client/contract/input/facade.ts'
 
 /** A loaded event window; `prompt` appends one durable user message, newest last. */
 function history() {

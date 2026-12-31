@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { stubConfigForm } from '@deepseek-ai/dsh-client-test-runtime'
 import {
   ComposerSubmissionPolicy, DEFAULT_BUSY_ENTER_BEHAVIOR, resolveSubmitMode,
-} from '../src/client/input/submission-policy.ts'
+} from '../src/client/contract/input/submission-policy.ts'
 import type { ConversationSettings } from '../src/submission-settings.ts'
 
 describe('resolveSubmitMode', () => {

@@ -8,8 +8,8 @@ import type { FileUploadValue } from '@deepseek-ai/dsh-client-file-upload/client
 import { makeTranslate, SlotTestRuntime } from '@deepseek-ai/dsh-client-test-runtime'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ComposerBlockRegistry } from '../src/client/input/blocks.ts'
-import { InputHub } from '../src/client/input/hub.ts'
+import { ComposerBlockRegistry } from '../src/client/contract/input/blocks.ts'
+import { InputHub } from '../src/client/contract/input/hub.ts'
 import { ConversationController } from '../src/client/service.ts'
 import { zh } from '../src/client/locales.ts'
 

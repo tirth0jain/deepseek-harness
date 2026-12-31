@@ -5,8 +5,8 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render } from '@testing-library/react'
-import css from '../src/client/input/editor/ReferenceChip.module.css'
-import { ReferenceChip, type ReferenceChipProps } from '../src/client/input/editor/ReferenceChip.tsx'
+import css from '../src/client/contract/input/editor/ReferenceChip.module.css'
+import { ReferenceChip, type ReferenceChipProps } from '../src/client/contract/input/editor/ReferenceChip.tsx'
 
 afterEach(cleanup)
 

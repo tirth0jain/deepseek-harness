@@ -13,9 +13,9 @@ import type {
   BeginSubmissionInput, PendingSubmissionRetirement,
 } from '@deepseek-ai/dsh-api-session-controller/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { ComposerBlockRegistry } from '../src/client/input/blocks.ts'
-import { InputHub } from '../src/client/input/hub.ts'
-import { reportMessageSubmission } from '../src/client/input/submission-analytics.ts'
+import { ComposerBlockRegistry } from '../src/client/contract/input/blocks.ts'
+import { InputHub } from '../src/client/contract/input/hub.ts'
+import { reportMessageSubmission } from '../src/client/contract/input/submission-analytics.ts'
 import { ConversationController } from '../src/client/service.ts'
 import { zh } from '../src/client/locales.ts'
 

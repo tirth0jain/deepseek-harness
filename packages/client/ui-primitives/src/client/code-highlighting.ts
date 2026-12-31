@@ -2,7 +2,7 @@
 import { useCallback, useSyncExternalStore } from 'react'
 import {
   grammarLoadCount, highlightLines, subscribeGrammarLoaded, type HighlightSpan,
-} from './markdown/highlight.ts'
+} from './contract/markdown/highlight.ts'
 
 // The single extension table is owned by `@deepseek-ai/dsh-util-code-language`,
 // shared with the Host read card; re-export it so Client callers keep importing

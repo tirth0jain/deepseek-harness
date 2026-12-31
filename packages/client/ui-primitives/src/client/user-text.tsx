@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import clsx from 'clsx'
 import { ReferenceIconRegular, type ReferenceIconKind } from './ReferenceIcon.tsx'
 import css from './user-text.module.css'
-import markdownCss from './markdown/MarkdownText.module.css'
+import markdownCss from './contract/markdown/MarkdownText.module.css'
 
 /** Plain text follows the wrapping and typography of its host. */
 export interface UserTextRunProps {

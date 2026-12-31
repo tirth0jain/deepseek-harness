@@ -1,11 +1,11 @@
 /** Native webview events controlled by each test; presentation and navigation stay real. */
 import { vi } from 'vitest'
 import type { DesktopBrowserBridge, DesktopBrowserLeaseId, DesktopBrowserReservation } from '../src/types.ts'
-import type { BrowserPageOptions } from '../src/client/browser/BrowserPage.ts'
-import type { BrowserTabState } from '../src/client/browser/BrowserPersistence.ts'
-import { createElectronPage } from '../src/client/electron/pages.ts'
-import { ElectronWebviewPresentation } from '../src/client/electron/ElectronWebviewPresentation.ts'
-import type { WebviewElement } from '../src/client/electron/ElectronWebviewPresentation.ts'
+import type { BrowserPageOptions } from '../src/client/contract/browser/BrowserPage.ts'
+import type { BrowserTabState } from '../src/client/contract/browser/BrowserPersistence.ts'
+import { createElectronPage } from '../src/client/contract/electron/pages.ts'
+import { ElectronWebviewPresentation } from '../src/client/contract/electron/ElectronWebviewPresentation.ts'
+import type { WebviewElement } from '../src/client/contract/electron/ElectronWebviewPresentation.ts'
 
 let sequence = 0
 

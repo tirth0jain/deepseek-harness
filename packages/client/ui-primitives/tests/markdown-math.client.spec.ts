@@ -1,7 +1,7 @@
 import type { Nodes } from 'mdast'
 import { describe, expect, it } from 'vitest'
-import type {} from '../src/client/markdown/math.ts'
-import { parseGfmWithMath } from '../src/client/markdown/parse.ts'
+import type {} from '../src/client/contract/markdown/math.ts'
+import { parseGfmWithMath } from '../src/client/contract/markdown/parse.ts'
 
 /** Every math node of the settled parse in document order, as `[type, value]`. */
 function formulas(source: string): [string, string][] {

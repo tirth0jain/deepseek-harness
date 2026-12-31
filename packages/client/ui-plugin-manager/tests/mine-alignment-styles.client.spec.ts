@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 const page = readFileSync(fileURLToPath(new URL('../src/client/PluginManagerPage.module.css', import.meta.url)), 'utf8')
 const mine = readFileSync(fileURLToPath(new URL('../src/client/MyPluginsWorkspace.module.css', import.meta.url)), 'utf8')
 const detail = readFileSync(fileURLToPath(new URL('../src/client/UnifiedPluginDetail.module.css', import.meta.url)), 'utf8')
-const sessionSearch = readFileSync(fileURLToPath(new URL('../../ui-workspace/src/client/rows/WorkspaceBrowser.module.css', import.meta.url)), 'utf8')
+const sessionSearch = readFileSync(fileURLToPath(new URL('../../ui-workspace/src/client/contract/rows/WorkspaceBrowser.module.css', import.meta.url)), 'utf8')
 
 function hoverStatesOutsideMedia(source: string): string[] {
   const rules = source.replace(/\/\*[\s\S]*?\*\//g, text => ' '.repeat(text.length))

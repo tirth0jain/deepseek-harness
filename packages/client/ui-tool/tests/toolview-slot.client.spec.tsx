@@ -14,7 +14,7 @@ import {
 import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { SlotTestRuntime, contextMenuHook, stubConfigForm } from '@deepseek-ai/dsh-client-test-runtime'
 import { DisclosureRow } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import { toolFileInject, toolFileTarget } from '../src/client/tool/file-menu.ts'
+import { toolFileInject, toolFileTarget } from '../src/client/contract/file-menu.ts'
 import { ReadRow } from '../src/client/tool/toolviews/read-row.tsx'
 import { WebRow } from '../src/client/tool/toolviews/web-row.tsx'
 import { useDisclosure } from '@deepseek-ai/dsh-client-ui-chat/src/client/chat/use-disclosure.ts'

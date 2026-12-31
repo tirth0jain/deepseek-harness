@@ -6,8 +6,8 @@ import { mockResize, pdfDocument, PDFViewer } from './pdf-viewer-fixture.ts'
 
 vi.mock('pdfjs-dist', () => import('./pdf-viewer-fixture.ts'))
 vi.mock('pdfjs-dist/web/pdf_viewer.mjs', () => import('./pdf-viewer-fixture.ts'))
-import { PreviewViewer } from '../src/client/pdf/viewer.ts'
-import type { PdfPosition } from '../src/client/pdf/store.ts'
+import { PreviewViewer } from '../src/client/contract/pdf/viewer.ts'
+import type { PdfPosition } from '../src/client/contract/pdf/store.ts'
 
 afterEach(() => {
   vi.unstubAllGlobals()

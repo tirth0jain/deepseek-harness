@@ -9,8 +9,8 @@ import {
   MarkdownText,
   ReferenceChip,
 } from '../src/client/index.ts'
-import { rangeToMarkdown } from '../src/client/markdown/range-to-markdown.ts'
-import { FenceMathBlock } from '../src/client/markdown/FenceBlocks.tsx'
+import { rangeToMarkdown } from '../src/client/contract/markdown/range-to-markdown.ts'
+import { FenceMathBlock } from '../src/client/contract/markdown/FenceBlocks.tsx'
 import type { MarkdownLabels } from '../src/client/index.ts'
 
 const labels: MarkdownLabels = {
@@ -100,7 +100,7 @@ describe('rangeToMarkdown', () => {
 
     // Native link drag is suppressed via draggable="false", CSS, and onDragStart, while image drag inside an image link is allowed.
     expect(anchor.getAttribute('draggable')).toBe('false')
-    const markdownCss = readFileSync(resolve(import.meta.dirname, '../src/client/markdown/MarkdownText.module.css'), 'utf8')
+    const markdownCss = readFileSync(resolve(import.meta.dirname, '../src/client/contract/markdown/MarkdownText.module.css'), 'utf8')
     expect(markdownCss).toMatch(/\.markdown a,\s*\.markdown \.fileLink\s*\{[^}]*-webkit-user-drag:\s*none;[^}]*user-select:\s*text;/)
     const dragAllowed = fireEvent.dragStart(anchor)
     expect(dragAllowed).toBe(false)

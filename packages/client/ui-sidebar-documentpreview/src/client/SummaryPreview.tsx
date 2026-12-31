@@ -2,7 +2,7 @@
 import { FileTypeIcon, MarkdownText } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots/client'
 import css from './TextPreview.module.css'
-import markdown from './markdown/MarkdownBody.module.css'
+import markdown from './contract/markdown/MarkdownBody.module.css'
 
 /** @param props - current tab navigation and Markdown labels.
  * @returns the summary or its expired state after a page reload.

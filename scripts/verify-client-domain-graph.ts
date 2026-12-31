@@ -1,9 +1,9 @@
 /**
  * Enforce intra-package domain layering inside `packages/client/*\/src/client/`.
  * verify-package-dependencies covers package-level edges; this gate covers the
- * directory level: domain directories may import `contract/` and never each
- * other, and only the assembly point (`apply.ts` / `index.ts`) may import
- * across domains.
+ * directory level: domain directories may import `contract/` and the required
+ * `assets/` resource directory and never each other, and only the assembly
+ * point (`apply.ts` / `index.ts`) may import across domains.
  *
  * Layer model (lower may not import higher):
  *   0  contract/            shared contract API (types + slot declarations)
@@ -20,12 +20,22 @@ import { join, posix, resolve, sep } from 'node:path'
 const root = resolve(import.meta.dirname, '..')
 const CLIENT_DIR = join(root, 'packages/client')
 
-/** Directory names treated as the shared contract layer (importable by all). */
-const CONTRACT_DIRS = new Set(['contract'])
+/**
+ * Directory names treated as shared layers rather than feature domains.
+ * `assets/` is the required resource directory (`packages/client/AGENTS.md`,
+ * "Package assets"), so an import from it is a resource reference, not a
+ * sibling-domain dependency.
+ */
+const SHARED_DIRS = new Set(['contract', 'assets'])
 /** Top-level client files allowed to import across domains (assembly layer). */
 const ASSEMBLY_FILES = new Set(['apply.ts', 'index.ts', 'index.tsx'])
 
 interface Violation { file: string; imported: string; reason: string }
+
+/** Whether a client-relative first segment is a shared layer rather than a feature domain. */
+export function isSharedClientDir(domain: string): boolean {
+  return SHARED_DIRS.has(domain)
+}
 
 /** Recursively list .ts/.tsx files under dir (relative paths). */
 function listSources(dir: string): string[] {
@@ -65,7 +75,7 @@ function checkPackage(pkgName: string, clientDir: string): Violation[] {
       const target = resolveClientImport(rel, spec)
       if (target === '..' || target.startsWith('../')) continue // package-level rules govern
       const toDomain = domainOf(target)
-      if (toDomain === '' || CONTRACT_DIRS.has(toDomain)) continue // top-level shared file or contract layer
+      if (toDomain === '' || isSharedClientDir(toDomain)) continue // top-level shared file or shared layer
       if (fromDomain === toDomain) continue // inside one domain
       violations.push({
         file: `${pkgName}/src/client/${rel}`,

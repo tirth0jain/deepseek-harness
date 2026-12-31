@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent } from '@testing-library/react'
 import type { ComposerFileIntakeTarget } from '../src/client/contract/slots.ts'
-import { createComposerFileIntake } from '../src/client/input/file-intake.ts'
+import { createComposerFileIntake } from '../src/client/contract/input/file-intake.ts'
 
 /** One mounted Conversation: content region, transcript, and composer card. */
 function conversation(occurrence: 'main' | 'embedded', parent: HTMLElement = document.body) {

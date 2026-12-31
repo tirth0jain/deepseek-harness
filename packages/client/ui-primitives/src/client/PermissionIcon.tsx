@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import type { ReactNode } from 'react'
-import { ICON_MEDIUM_STROKE, ICON_REGULAR_STROKE } from './icons/index.tsx'
-import type { IconProps } from './icons/props.ts'
+import { ICON_MEDIUM_STROKE, ICON_REGULAR_STROKE } from './contract/icons/index.tsx'
+import type { IconProps } from './contract/icons/props.ts'
 
 interface PermissionIconArtworkProps extends IconProps {
   strokeWidth: number

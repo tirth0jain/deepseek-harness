@@ -7,7 +7,7 @@
  */
 
 import { useState, type ReactNode } from 'react'
-import { IconInfoOutlineRegular } from '../icons/index.tsx'
+import { IconInfoOutlineRegular } from '../contract/icons/index.tsx'
 import { Tag } from '../Tag.tsx'
 import css from './fields.module.css'
 

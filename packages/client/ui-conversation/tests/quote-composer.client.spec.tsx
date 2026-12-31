@@ -9,11 +9,11 @@ import {
 } from 'lexical'
 import type { DraftSnapshot } from '../src/client/contract/draft-editor.ts'
 import type { SubmitOutcome } from '../src/client/contract/input.ts'
-import { SessionInputShell } from '../src/client/input/facade.ts'
+import { SessionInputShell } from '../src/client/contract/input/facade.ts'
 import {
   QuoteNode, QuoteNodeView, REMOVE_QUOTE_COMMAND,
-} from '../src/client/input/editor/QuoteNode.tsx'
-import { $selectDetectSpan } from '../src/client/input/editor/span-map.ts'
+} from '../src/client/contract/input/editor/QuoteNode.tsx'
+import { $selectDetectSpan } from '../src/client/contract/input/editor/span-map.ts'
 
 const quote = 'selected source text'
 

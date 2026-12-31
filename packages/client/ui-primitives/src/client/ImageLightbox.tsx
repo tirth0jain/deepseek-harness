@@ -1,7 +1,7 @@
 import type { HTMLAttributes } from 'react'
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
-import { IconCloseOutlineRegular } from './icons/index.tsx'
+import { IconCloseOutlineRegular } from './contract/icons/index.tsx'
 import { menuPopupSelector } from './useModalLayer.ts'
 import css from './ImageLightbox.module.css'
 

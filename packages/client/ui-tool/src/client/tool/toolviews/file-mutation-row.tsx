@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { toolFileTarget, toolFileInject, type ToolFileInjected } from '../file-menu.ts'
+import { toolFileTarget, toolFileInject, type ToolFileInjected } from '../../contract/file-menu.ts'
 import type { Context } from '@deepseek-ai/cordis'
 import { IconEditOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { PropsLocale } from '@deepseek-ai/dsh-client-ui-slots/client'

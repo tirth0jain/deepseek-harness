@@ -689,14 +689,14 @@
   "packages/client/ui-conversation/src/client/conversation/user-text-registry.ts": {
     "c4971aa10b6e46198b07a78e8bf30418a12361173f3ceca1722dc2028cd10816": 1
   },
-  "packages/client/ui-conversation/src/client/input/hub.ts": {
+  "packages/client/ui-conversation/src/client/contract/input/hub.ts": {
     "7766daa1fa1d667312afd164b16472cec76c08c9fd329c7f150838420297df62": 1,
     "ea4f9cfd7bf34b1f4473d709b5f34a2cc78876135f4387969835bd9b325b567a": 1
   },
-  "packages/client/ui-conversation/src/client/input/machine.ts": {
+  "packages/client/ui-conversation/src/client/contract/input/machine.ts": {
     "9ff2f9fb4b96990df13eba05e0b8e4b7d86321eda67e0e908a5172f684c687ea": 1
   },
-  "packages/client/ui-conversation/src/client/input/submission-analytics.ts": {
+  "packages/client/ui-conversation/src/client/contract/input/submission-analytics.ts": {
     "6b2a189c90eff560e2c83199d556a20a0ab22fa35ae931ad0623db1752917885": 1
   },
   "packages/client/ui-conversation/src/client/service.ts": {
@@ -970,16 +970,16 @@
     "68ec6da4e95e29d6467551052906e5495ab763e513314b44c0c79669c68801cc": 1,
     "eaf451f1201969f978442eef5e5cd54934fc4a2d18fa9a3bb9153cbe3304fc79": 1
   },
-  "packages/client/ui-primitives/src/client/markdown/CodeBlock.tsx": {
+  "packages/client/ui-primitives/src/client/contract/markdown/CodeBlock.tsx": {
     "85d2bdb9d5af01155058f4e756a9f731ed5a283e95389b4845cf41cc93efc854": 1,
     "a251a0d767ad400f3301e2746fda0c6760e0ab2153ebd646ca2869062a59d63b": 1,
     "bbc696ce8f47ca007b210e14fb34c8f59f9058bf5556d0dae189ea9b3c160791": 1,
     "f2305df9223730f3000d58d5ec7a9fa15f39381011ad5e3aaac3bf9f99034b87": 1
   },
-  "packages/client/ui-primitives/src/client/markdown/diff-fence.ts": {
+  "packages/client/ui-primitives/src/client/contract/markdown/diff-fence.ts": {
     "26884f81df8f4660ba03b7faad19f4a0ea07bcd8d81203a75f9412edb21bd957": 1
   },
-  "packages/client/ui-primitives/src/client/markdown/incremental.ts": {
+  "packages/client/ui-primitives/src/client/contract/markdown/incremental.ts": {
     "7f2e25153a009e01a4eeb5867101330428b3fd9a4748e92ec511fa33cdfad0ba": 1
   },
   "packages/client/ui-primitives/src/client/Menu.tsx": {
@@ -1268,7 +1268,7 @@
   "packages/client/ui-shortcuts/tests/reference.client.spec.tsx": {
     "d3b3a5ebf75f8eb8cc59713bf0144c96582a92ac71e09bd455b3cc9b805adb4d": 1
   },
-  "packages/client/ui-sidebar-browser/src/client/browser/IframeImpl.ts": {
+  "packages/client/ui-sidebar-browser/src/client/contract/browser/IframeImpl.ts": {
     "1a28e83491304af1115080f283bb55c6e00e36b0b75d0e925035be11928cfe90": 1
   },
   "packages/client/ui-sidebar-documentpreview/src/client/excel/delimited.ts": {
@@ -1285,7 +1285,7 @@
     "47f4c78fa4bea67ddad29961075467cf31976c2aba21eea2fd6a9c74fd5e9bc2": 2,
     "8c87ba5945443e804bafb7fd3c4f89c5d26a7765c5e3b646833cf249ef60c79d": 1
   },
-  "packages/client/ui-sidebar-documentpreview/src/client/zoom/ZoomViewport.tsx": {
+  "packages/client/ui-sidebar-documentpreview/src/client/contract/zoom/ZoomViewport.tsx": {
     "4aee2cfae536ea5845f718e9c958429f831a1e44502d1f217ca5ab231039ad5e": 1
   },
   "packages/client/ui-sidebar-documentpreview/tests/document-seat.client.spec.tsx": {

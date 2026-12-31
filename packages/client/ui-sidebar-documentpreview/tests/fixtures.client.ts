@@ -28,10 +28,10 @@ import type { TextInjected } from '../src/client/face.ts'
 import type { DocumentFileBytes, ReadDocumentBytes, ReadWorkspaceFilePage, SessionFile } from '../src/client/rpc.ts'
 import { createTextStore } from '../src/client/store.ts'
 import type { TextStore } from '../src/client/store.ts'
-import type { DocumentPreviewProps } from '../src/client/document/contract.ts'
+import type { DocumentPreviewProps } from '../src/client/contract/document/contract.ts'
 import type { CodeViewerInput } from '@deepseek-ai/dsh-client-ui-code-viewer/client'
 import { LazyCodeViewer } from '@deepseek-ai/dsh-client-ui-code-viewer/src/client/LazyCodeViewer.tsx'
-import { CODE_BODY_ID } from '../src/client/code/index.ts'
+import { CODE_BODY_ID } from '../src/client/contract/code/index.ts'
 import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
 
 type BodySlot = PropsRenderSlots<'sidebar.right.tab.document'>['renderSlot']

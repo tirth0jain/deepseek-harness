@@ -4,7 +4,7 @@ import {
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import clsx from 'clsx'
 import type { PinSessionInjected, SessionRowActionProps } from '../contract/slots.ts'
-import css from '../rows/Rows.module.css'
+import css from '../contract/rows/Rows.module.css'
 
 type PinState = Pick<SessionRowActionProps<PinSessionInjected>, 'sessionId' | 'usePinned' | 'useArchived' | 'useSessionAccess'>
 

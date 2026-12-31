@@ -1,7 +1,7 @@
 /** PDF view preferences survive body remounts without sharing state between tabs. */
 import { describe, expect, it } from 'vitest'
 import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
-import { createPdfStore } from '../src/client/pdf/store.ts'
+import { createPdfStore } from '../src/client/contract/pdf/store.ts'
 
 describe('PDF view store', () => {
   it('keeps the reading anchor for each tab, ignores identical updates, and forgets only the closed tab', () => {

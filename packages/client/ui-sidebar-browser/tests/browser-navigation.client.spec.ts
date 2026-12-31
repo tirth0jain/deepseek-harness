@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { BrowserTarget } from '../src/client/browser/url.ts'
-import { BrowserNavigation, MAX_BROWSER_HISTORY } from '../src/client/browser/BrowserNavigation.ts'
+import type { BrowserTarget } from '../src/client/contract/browser/url.ts'
+import { BrowserNavigation, MAX_BROWSER_HISTORY } from '../src/client/contract/browser/BrowserNavigation.ts'
 
 const httpsTarget = (index: number): BrowserTarget => ({
   kind: 'https', url: `https://example.test/${index}`, title: `page ${index}`,

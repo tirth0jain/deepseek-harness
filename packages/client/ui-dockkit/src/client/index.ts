@@ -11,40 +11,40 @@ export type {
   PaneAttachment, PaneHost, PaneId, PaneNode, SplitAxis, SplitDirection, SplitId,
   SplitNode, TabId, TabNavigation, TabOpenMode, TabRecord,
 } from './contract/types.ts'
-export { applyOp, replay } from './engine/operations.ts'
+export { applyOp, replay } from './contract/engine/operations.ts'
 export {
   canStepBack, canStepForward, EMPTY_HISTORY, isFocusOp, record, recordedOps,
   Sequencer, stepBack, stepForward,
-} from './engine/sequence.ts'
-export type { History, HistoryEntry, HistoryStep } from './engine/sequence.ts'
+} from './contract/engine/sequence.ts'
+export type { History, HistoryEntry, HistoryStep } from './contract/engine/sequence.ts'
 export {
   dockPaneIds, findParent, findTabPane, getNode, getPane, getSplit, getTab, topRightPaneId,
-} from './engine/tree.ts'
+} from './contract/engine/tree.ts'
 
 // Interaction limits and geometry.
 export {
   canSplit, clampSizes, DOCK_EDGE_FRACTION, DOCK_ZONES, dockPaneCount,
   FLOAT_DEFAULT_SIZE, FLOAT_MIN_SIZE, MAX_DOCK_PANES, MIN_PANE_FRACTION, zoneAt, zoneSplit,
-} from './engine/constraints.ts'
+} from './contract/engine/constraints.ts'
 export {
   containsPoint, dividerSizes, DRAG_THRESHOLD, floatRectAt, halvesFit, insertionIndex,
   movedRect, passedThreshold, resizedRect, SPLIT_MINIMUMS, zoneInRect,
-} from './engine/geometry.ts'
-export type { DropTarget, HalvesFit, PaneMeasure, Rect, Size, SplitMinimums } from './engine/geometry.ts'
+} from './contract/engine/geometry.ts'
+export type { DropTarget, HalvesFit, PaneMeasure, Rect, Size, SplitMinimums } from './contract/engine/geometry.ts'
 
 // Intent planning: the shared decisions, as pure functions.
 export {
   activeDockPaneId, findContentTab, findPaneContentTab, planAddTab, planDropTab, planDuplicateTab, planFloatTab,
   planOpenContent, planPlaceTab, planResizeSplit, planSetExpanded, planSetMode,
   planSettle, planSplitPane, planUnfloatPane,
-} from './engine/planner.ts'
-export type { Mint, OpenContentInput, PlannedTab } from './engine/planner.ts'
+} from './contract/engine/planner.ts'
+export type { Mint, OpenContentInput, PlannedTab } from './contract/engine/planner.ts'
 
 // The intent layer's stateful embedding, and its seeds.
-export { DockController } from './engine/controller.ts'
-export type { DockControllerOptions, DockSnapshot } from './engine/controller.ts'
-export { createIdMinter, createInitialState } from './engine/initial.ts'
-export type { IdMinter, TabFactory } from './engine/initial.ts'
+export { DockController } from './contract/engine/controller.ts'
+export type { DockControllerOptions, DockSnapshot } from './contract/engine/controller.ts'
+export { createIdMinter, createInitialState } from './contract/engine/initial.ts'
+export type { IdMinter, TabFactory } from './contract/engine/initial.ts'
 
 // Outward contracts.
 export type { DockIntents, DockLabels, TabMenuExtras, TabRenderer } from './contract/adapter.ts'

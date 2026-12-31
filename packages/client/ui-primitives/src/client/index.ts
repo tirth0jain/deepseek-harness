@@ -124,20 +124,20 @@ export { WebBlock } from './WebBlock.tsx'
 export type {
   WebBlockProps, WebSearchBlockProps, WebFetchBlockProps, WebSourceView, WebBlockLabels,
 } from './WebBlock.tsx'
-export { CodeBlock } from './markdown/CodeBlock.tsx'
-export type { CodeBlockProps } from './markdown/CodeBlock.tsx'
-export { FenceCodeBlock, FenceMathBlock } from './markdown/FenceBlocks.tsx'
-export type { FenceCodeBlockProps } from './markdown/FenceBlocks.tsx'
-export { JsonBlock } from './markdown/JsonBlock.tsx'
-export { MarkdownDelegateProvider, useMarkdownDelegate } from './markdown/MarkdownDelegate.tsx'
-export type { MarkdownDelegate, MarkdownDelegateProviderProps, MarkdownExternalLinkHandler, MarkdownDelegateFenceInfo } from './markdown/MarkdownDelegate.tsx'
+export { CodeBlock } from './contract/markdown/CodeBlock.tsx'
+export type { CodeBlockProps } from './contract/markdown/CodeBlock.tsx'
+export { FenceCodeBlock, FenceMathBlock } from './contract/markdown/FenceBlocks.tsx'
+export type { FenceCodeBlockProps } from './contract/markdown/FenceBlocks.tsx'
+export { JsonBlock } from './contract/markdown/JsonBlock.tsx'
+export { MarkdownDelegateProvider, useMarkdownDelegate } from './contract/markdown/MarkdownDelegate.tsx'
+export type { MarkdownDelegate, MarkdownDelegateProviderProps, MarkdownExternalLinkHandler, MarkdownDelegateFenceInfo } from './contract/markdown/MarkdownDelegate.tsx'
 export { DetailDocument, detailDocumentState, useDetailDocumentLabels } from './DetailDocument.tsx'
 export type { DetailDocumentCopy, DetailDocumentLabels, DetailDocumentRead, DetailDocumentState } from './DetailDocument.tsx'
-export { MarkdownText } from './markdown/MarkdownText.tsx'
-export type { MarkdownCodeLabels, MarkdownFileMentions, MarkdownLabels, MarkdownPathImages } from './markdown/MarkdownText.tsx'
-export { extractMarkdownPlainText } from './markdown/plain-text.ts'
-export type { MarkdownPlainTextMode, MarkdownPlainTextOptions } from './markdown/plain-text.ts'
-export * from './icons/index.tsx'
+export { MarkdownText } from './contract/markdown/MarkdownText.tsx'
+export type { MarkdownCodeLabels, MarkdownFileMentions, MarkdownLabels, MarkdownPathImages } from './contract/markdown/MarkdownText.tsx'
+export { extractMarkdownPlainText } from './contract/markdown/plain-text.ts'
+export type { MarkdownPlainTextMode, MarkdownPlainTextOptions } from './contract/markdown/plain-text.ts'
+export * from './contract/icons/index.tsx'
 export {
   PluginArtworkTerminal, PluginArtworkLoop, PluginArtworkSubagent, PluginArtworkSearch, PluginArtworkDefault,
 } from './plugin-artwork.tsx'
@@ -147,9 +147,9 @@ export type { ImageLightboxLabels } from './ImageLightbox.tsx'
 
 export { QuotePreview } from './QuotePreview.tsx'
 export type { QuotePreviewProps, QuotePreviewRemoval, QuoteSummary } from './QuotePreview.tsx'
-export { formatQuoteText } from './markdown/quote-text.ts'
+export { formatQuoteText } from './contract/markdown/quote-text.ts'
 
-export type { MarkdownMenuTarget } from './markdown/MarkdownDelegate.tsx'
+export type { MarkdownMenuTarget } from './contract/markdown/MarkdownDelegate.tsx'
 
 /** Browser plugin body of the `immediately` row, which registers nothing; other bundles require the exports of this module. */
 export function apply(): void {}

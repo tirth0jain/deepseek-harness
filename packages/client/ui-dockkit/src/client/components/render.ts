@@ -5,7 +5,7 @@
 import type { PointerEvent as ReactPointerEvent, ReactNode, HTMLAttributes } from 'react'
 import type { DockLabels, TabMenuExtras, TabRenderer } from '../contract/adapter.ts'
 import type { PaneId, SplitId, TabId, TabRecord } from '../contract/types.ts'
-import type { DropTarget } from '../engine/geometry.ts'
+import type { DropTarget } from '../contract/engine/geometry.ts'
 
 /** Why a pane's split control is disabled: the pane budget, or too little width for two halves. */
 export type SplitBlock = 'budget' | 'width'

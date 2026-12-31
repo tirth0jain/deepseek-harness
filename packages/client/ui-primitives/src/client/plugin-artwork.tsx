@@ -4,7 +4,7 @@
  * of riding currentColor; all draw on a 36×36 viewBox and take {size, className}.
  */
 import { useId } from 'react'
-import type { IconProps } from './icons/props.ts'
+import type { IconProps } from './contract/icons/props.ts'
 
 /**
  * A per-instance SVG def id prefix: the artwork repeats across cards and rows,

@@ -14,7 +14,7 @@
       ".row:hover:not(:has(.row:hover)) > .copySlot": 1
     }
   },
-  "packages/client/ui-primitives/src/client/markdown/MarkdownText.module.css": {
+  "packages/client/ui-primitives/src/client/contract/markdown/MarkdownText.module.css": {
     "unkeyed-costly-subject": {
       ".markdown li > *:last-child:not(:global(.md-code-block), .fenceSeat)": 1
     },
@@ -46,7 +46,7 @@
       ".row:not([aria-expanded=\"true\"]):has(.fileTargetLink:hover) .diffRemoved": 1
     }
   },
-  "packages/client/ui-workspace/src/client/rows/Rows.module.css": {
+  "packages/client/ui-workspace/src/client/contract/rows/Rows.module.css": {
     "has-outside-subject": {
       ".sessionRow:has(.pinnedAction) .pinIndicator": 1
     }

@@ -9,8 +9,8 @@ import { fireEvent } from '@testing-library/react'
 import type { LexicalEditor } from 'lexical'
 import { $createParagraphNode, $createTextNode, $getRoot, $getSelection, $isRangeSelection, createEditor } from 'lexical'
 import { registerPlainText } from '@lexical/plain-text'
-import { registerComposerKeymap } from '../src/client/input/editor/keymap.ts'
-import { $createQuoteNode, QuoteNode } from '../src/client/input/editor/QuoteNode.tsx'
+import { registerComposerKeymap } from '../src/client/contract/input/editor/keymap.ts'
+import { $createQuoteNode, QuoteNode } from '../src/client/contract/input/editor/QuoteNode.tsx'
 
 describe('keymap keydown routing', () => {
   it('clears composition presentation on root swaps and unregisters pending callbacks', async () => {

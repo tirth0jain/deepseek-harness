@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { ComposerBlockRegistry } from '../src/client/input/blocks.ts'
+import { ComposerBlockRegistry } from '../src/client/contract/input/blocks.ts'
 
 const SESSION = 'blocked-session' as SessionId
 

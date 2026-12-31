@@ -1,5 +1,5 @@
 /** Fixed-palette artwork for sidebar guide entries. */
-import type { IconProps } from './icons/props.ts'
+import type { IconProps } from './contract/icons/props.ts'
 
 /**
  * Render fixed-palette artwork for a sidebar guide entry.

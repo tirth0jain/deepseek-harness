@@ -4,8 +4,8 @@
  * live here and in `geometry.ts`; the engine's planners never see them.
  */
 import type { PaneId } from '../contract/types.ts'
-import { halvesFit, SPLIT_MINIMUMS } from '../engine/geometry.ts'
-import type { HalvesFit, Rect, SplitMinimums } from '../engine/geometry.ts'
+import { halvesFit, SPLIT_MINIMUMS } from '../contract/engine/geometry.ts'
+import type { HalvesFit, Rect, SplitMinimums } from '../contract/engine/geometry.ts'
 
 const NO_RECT: Rect = { x: 0, y: 0, width: 0, height: 0 }
 

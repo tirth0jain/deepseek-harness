@@ -6,7 +6,7 @@ import { languageForPath as sharedLanguageForPath, readLangHintForPath } from '@
 import { CODE_HIGHLIGHT_EXTENSIONS, languageForPath, useCodeHighlighter } from '../src/client/code-highlighting.ts'
 import {
   StreamingHighlightSession, grammarForHint, highlightLines, highlightToHtml, supportsHighlighting,
-} from '../src/client/markdown/highlight.ts'
+} from '../src/client/contract/markdown/highlight.ts'
 
 afterEach(cleanup)
 

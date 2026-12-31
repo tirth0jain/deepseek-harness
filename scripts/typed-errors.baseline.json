@@ -1514,17 +1514,17 @@
     "527f8a77e1796c07d59af3946cf4d1fa56dfc7113786a1b45ad0c3d0f4952b56": 1,
     "b0e386b3779c598e24af0513d522958bd82a535cffd0b9afb6ca8457e3dee21b": 1
   },
-  "packages/client/ui-conversation/src/client/input/facade.ts": {
+  "packages/client/ui-conversation/src/client/contract/input/facade.ts": {
     "ad0a59dd432f95c7c845935b9e5ac8904a5636774add517d5c18d6104f6c5d5e": 1
   },
-  "packages/client/ui-conversation/src/client/input/hub.ts": {
+  "packages/client/ui-conversation/src/client/contract/input/hub.ts": {
     "1745fce2f6c222e95951b0402bf4b9ddf2cbf119efa57bb5ffffb06662ccc0b6": 1,
     "6694608f227f5cd0b9ddab81c0a97a47b06288621ab57bdd430a0044e70a228b": 1,
     "8cf95494ba9440cbedb80d1e1480bedaab03ba58240cf029539cffa8408d7381": 1,
     "8d96a70d110a414b05c5a88a7d29f5f94c3c2cae0e4e4580f77e5931e0912f77": 1,
     "a31731d8a6154917a6a9503c7eca5a850ebb4fefdbe0d29c860d5b18e7ad341a": 1
   },
-  "packages/client/ui-conversation/src/client/input/machine.ts": {
+  "packages/client/ui-conversation/src/client/contract/input/machine.ts": {
     "62e6c8133dcfed5c6afbdbd221127fd6a17ebafbab0b2d8b76aa56b53efb7a4e": 1
   },
   "packages/client/ui-conversation/src/client/queue/QueueDock.tsx": {
@@ -1560,7 +1560,7 @@
   "packages/client/ui-dockkit/src/client/components/TabLayout.tsx": {
     "d03a0c00fc4e0fdf079dcd24fd1d40f5710a92b20e4cbe4c62e4958b788aedf4": 1
   },
-  "packages/client/ui-dockkit/src/client/engine/operations.ts": {
+  "packages/client/ui-dockkit/src/client/contract/engine/operations.ts": {
     "17dff0638a712a2505471fefb967a465b291a810e0f8d4ae7d165f665aa05e88": 1,
     "1e85b8ef3cc23ff4de1ab58e90fed53eed204a94c1b2762cd79e31fd797a46a7": 1,
     "1fbcdb22abd58d65334d6e485fef1826ed68e2c51035c14038cfddc8704ecf07": 1,
@@ -1584,7 +1584,7 @@
     "d6dc732e256666f32b219a2dd240759ad4c4b56e13685225116d02364a40b7e0": 1,
     "f3a9f1338bb51fd8d48d9cc876cb28b38af224c3dbcb7d850008aa60eddffa4e": 1
   },
-  "packages/client/ui-dockkit/src/client/engine/tree.ts": {
+  "packages/client/ui-dockkit/src/client/contract/engine/tree.ts": {
     "09d1fde776bd97d8a01b84c4005d5de4f5f6041f0b8985e4de86f1c07d910582": 1,
     "19b9eb4228b121ce49ebef57645fbb11807ab42b56268de0ef66b2c8c4d2ebd6": 1,
     "244d879ab60125ac0b890a63cf4acf06fc696d45310abd2dae99a78bb5b60c24": 1,
@@ -1694,10 +1694,10 @@
   "packages/client/ui-primitives/src/client/LinkIcon.tsx": {
     "8ba12d5a67233f3756ab9644d4c45575747e1d7b665f3fa18fc2b0cd798d8637": 1
   },
-  "packages/client/ui-primitives/src/client/markdown/cjkFriendlyStrong.ts": {
+  "packages/client/ui-primitives/src/client/contract/markdown/cjkFriendlyStrong.ts": {
     "c6c8e990c9bb1c799717c5a47ad90e2abb5e2e0e969eb87b50ed0fa92d9d8094": 1
   },
-  "packages/client/ui-primitives/src/client/markdown/highlight.ts": {
+  "packages/client/ui-primitives/src/client/contract/markdown/highlight.ts": {
     "5ba641f77600fdb0c2a0a4e7beb35493422fb8406739a35f44e3c129c49efa1b": 1,
     "c61ffb5c28acf9c3de93f5d762137d6b0a69d55569e0845e60048b3616c08c04": 1
   },
@@ -1742,11 +1742,11 @@
   "packages/client/ui-renderer/src/client/scoped-slots.tsx": {
     "aa7851dec91612c748df87f98278faa56a02ab67e9bdf9f4031b57b95d7ca8b6": 1
   },
-  "packages/client/ui-renderer/src/client/styles/document-styles.ts": {
+  "packages/client/ui-renderer/src/client/contract/styles/document-styles.ts": {
     "260ea9af8a0d06a2a71df58d0739010218e5638dbc5ba383fdde8cbc6224c024": 1,
     "8d69cf5f06981bcad7fe9b8b34e556545d1accb46907ea916f57a773c42708ad": 1
   },
-  "packages/client/ui-renderer/src/client/styles/style-scope.ts": {
+  "packages/client/ui-renderer/src/client/contract/styles/style-scope.ts": {
     "24cfc1f6d0df3213f27cf2b5075e8525c64a69e1af8d9fbcefcef7fe0082c20f": 1,
     "6e8f8ef04eef1bce6df9872eabedd7b8544049cf7422c97647a41402d6d6405c": 1,
     "b38f28f2b66978f5b3a063ae7ab27e8ff06979564a60e2f111a8389905fb40be": 1,
@@ -1812,17 +1812,17 @@
     "71e024cb0f7126554e855fd3549787e73a577ebca2fd7785976cb34416168fe2": 1,
     "867663d8a6c343dd8af2f7c4990b49f9748015f8e04b591db17fc888708360c1": 1
   },
-  "packages/client/ui-sidebar-browser/src/client/electron/ElectronWebviewPresentation.ts": {
+  "packages/client/ui-sidebar-browser/src/client/contract/electron/ElectronWebviewPresentation.ts": {
     "2199e13a47da59af52fb826fbcbdccdfae9a33967e982c52cc79660f802810dc": 1,
     "73cef1501a2154f46628ebd25cb7fbc9c9161d4a33c6853a99f0080684375a16": 1
   },
-  "packages/client/ui-sidebar-browser/src/client/view/IframePresentation.ts": {
+  "packages/client/ui-sidebar-browser/src/client/contract/view/IframePresentation.ts": {
     "a7916f36fc44b71a891edcf7ed0f6300aeb61cb098258847cce96585592f813e": 1
   },
-  "packages/client/ui-sidebar-documentpreview/src/client/code/CodeBody.tsx": {
+  "packages/client/ui-sidebar-documentpreview/src/client/contract/code/CodeBody.tsx": {
     "55382ad44bec409b3d926df56b952c0bd0ac0e28375b0ff09894dba8acf3556a": 1
   },
-  "packages/client/ui-sidebar-documentpreview/src/client/document/registry.ts": {
+  "packages/client/ui-sidebar-documentpreview/src/client/contract/document/registry.ts": {
     "189ecba85f50c6d2ad0a9468cd625b48635d7c6477c7620a5cbe29d911b09507": 1,
     "895b23bbff4acc30b86bc2df12fa2426d12323cac90069d1e1080e78a68bea74": 1
   },
@@ -1869,13 +1869,13 @@
     "bb07adb695d00ad4bdb54d9fd57085a15bd40d5502f906d6c905984d959cfa06": 2,
     "daae33523748a5b3d75ad6cbcbc37f8c0cf19f3540b8e82d2eef036b29a8b09c": 1
   },
-  "packages/client/ui-sidebar-documentpreview/src/client/pdf/assets.ts": {
+  "packages/client/ui-sidebar-documentpreview/src/client/contract/pdf/assets.ts": {
     "12ec44ce45c626bd3badbf616f2787ac388ded84228a75162be5ee3be085a7fd": 1
   },
-  "packages/client/ui-sidebar-documentpreview/src/client/pdf/errors.ts": {
+  "packages/client/ui-sidebar-documentpreview/src/client/contract/pdf/errors.ts": {
     "30cc7f6ad852eb095a8e2b42de216948ec7327ff961e4b13e3f8c25f08a6ad47": 1
   },
-  "packages/client/ui-sidebar-documentpreview/src/client/pdf/pdf.tsx": {
+  "packages/client/ui-sidebar-documentpreview/src/client/contract/pdf/pdf.tsx": {
     "b0c1af8071676d94b8b9bd9b5b2b45ce895dca654828a31813c027ba125baf6d": 1
   },
   "packages/client/ui-sidebar-documentpreview/src/client/rpc.ts": {

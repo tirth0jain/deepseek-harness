@@ -3,10 +3,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render } from '@testing-library/react'
 import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
-import { MarkdownBody, type MarkdownBodyProps } from '../src/client/markdown/MarkdownBody.tsx'
-import { en } from '../src/client/markdown/locales.ts'
+import { MarkdownBody, type MarkdownBodyProps } from '../src/client/contract/markdown/MarkdownBody.tsx'
+import { en } from '../src/client/contract/markdown/locales.ts'
 
-vi.mock('../src/client/markdown/frontmatter-fields.tsx', () => {
+vi.mock('../src/client/contract/markdown/frontmatter-fields.tsx', () => {
   throw new Error('chunk unavailable')
 })
 

@@ -18,10 +18,10 @@ import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
 import type { OwnerOf } from '@deepseek-ai/dsh-client-ui-slots/client'
 import { TextPreview } from '../src/client/TextPreview.tsx'
 import type { TextPreviewProps } from '../src/client/TextPreview.tsx'
-import { CodeBody } from '../src/client/code/CodeBody.tsx'
+import { CodeBody } from '../src/client/contract/code/CodeBody.tsx'
 import { installCodeMirrorGeometry } from './codemirror-geometry.ts'
-import type { DocumentPreviewDefinition } from '../src/client/document/registry.ts'
-import { scrollToLine } from '../src/client/text/lines.ts'
+import type { DocumentPreviewDefinition } from '../src/client/contract/document/registry.ts'
+import { scrollToLine } from '../src/client/contract/text/lines.ts'
 import { codeViewerFactory, documentSlots, FixtureRows, ABSOLUTE_PATH, ADDRESS, PATH, ROOT, SESSION, TAB_ID, failure, harness, page, settle } from './fixtures.client.ts'
 
 const LINE_HEIGHT = 20

@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
-import { BrowserController, createBrowserControllers } from '../src/client/browser/BrowserController.ts'
-import { createBrowserStore } from '../src/client/browser/store.ts'
+import { BrowserController, createBrowserControllers } from '../src/client/contract/browser/BrowserController.ts'
+import { createBrowserStore } from '../src/client/contract/browser/store.ts'
 import { createIframePage } from '../src/client/pages.ts'
-import type { BrowserPageFactory, BrowserPageOptions } from '../src/client/browser/BrowserPage.ts'
-import { browserAddressCheckpoint } from '../src/client/browser/BrowserPersistence.ts'
+import type { BrowserPageFactory, BrowserPageOptions } from '../src/client/contract/browser/BrowserPage.ts'
+import { browserAddressCheckpoint } from '../src/client/contract/browser/BrowserPersistence.ts'
 import { createSnapshotStore } from '@deepseek-ai/dsh-client-store'
-import { emptyBrowserFrame, type BrowserFrameState } from '../src/client/browser/BrowserFrame.ts'
+import { emptyBrowserFrame, type BrowserFrameState } from '../src/client/contract/browser/BrowserFrame.ts'
 
 const TAB = 'tab' as TabId
 const APP = 'https://dsh.example'

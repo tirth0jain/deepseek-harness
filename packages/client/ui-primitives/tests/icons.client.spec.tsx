@@ -6,10 +6,10 @@ import {
   IconAlarmClockOutlineRegular, IconApiOutlineRegular, IconArchiveOutlineRegular, IconFolderCloseRegular,
   IconAppsAddOutlineMedium, IconGoalOutlineRegular, IconSendOutlineRegular,
 } from '@deepseek-ai/dsh-client-ui-primitives/client'
-import { ICON_ARTWORK, type IconGlyph, type IconWeight } from '../src/client/icons/artwork.ts'
+import { ICON_ARTWORK, type IconGlyph, type IconWeight } from '../src/client/contract/icons/artwork.ts'
 import {
   BrowseOutlineArtwork, ChatLinesOutlineArtwork, CodeBracketsArtwork, FolderCloseArtwork, GlobeOutlineArtwork,
-} from '../src/client/icons/shared-artwork.tsx'
+} from '../src/client/contract/icons/shared-artwork.tsx'
 
 afterEach(cleanup)
 

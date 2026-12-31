@@ -6,22 +6,22 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { makeTranslate } from '@deepseek-ai/dsh-client-test-runtime'
 import type { TabId } from '@deepseek-ai/dsh-client-ui-dockkit/client'
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist'
-import type { openPdf } from '../src/client/pdf/runtime.ts'
+import type { openPdf } from '../src/client/contract/pdf/runtime.ts'
 import { mockResize, pdfDocument, PDFViewer } from './pdf-viewer-fixture.ts'
 
 const open = vi.hoisted(() => vi.fn<typeof openPdf>())
-vi.mock('../src/client/pdf/runtime.ts', () => ({ openPdf: open }))
+vi.mock('../src/client/contract/pdf/runtime.ts', () => ({ openPdf: open }))
 vi.mock('pdfjs-dist', () => import('./pdf-viewer-fixture.ts'))
 vi.mock('pdfjs-dist/web/pdf_viewer.mjs', () => import('./pdf-viewer-fixture.ts'))
-import type { DocumentBodyOwner } from '../src/client/document/contract.ts'
-import { PdfBody, type PdfBodyProps } from '../src/client/pdf/pdf.tsx'
-import { pdfBodyDefinition } from '../src/client/pdf/index.ts'
-import { createPdfStore, type PdfState } from '../src/client/pdf/store.ts'
-import { en, zh } from '../src/client/pdf/locales.ts'
+import type { DocumentBodyOwner } from '../src/client/contract/document/contract.ts'
+import { PdfBody, type PdfBodyProps } from '../src/client/contract/pdf/pdf.tsx'
+import { pdfBodyDefinition } from '../src/client/contract/pdf/index.ts'
+import { createPdfStore, type PdfState } from '../src/client/contract/pdf/store.ts'
+import { en, zh } from '../src/client/contract/pdf/locales.ts'
 import { LoadingIndicator } from '../src/client/LoadingIndicator.tsx'
-import { PdfWorkerFailure } from '../src/client/pdf/errors.ts'
+import { PdfWorkerFailure } from '../src/client/contract/pdf/errors.ts'
 import { TextPreview, type TextPreviewProps } from '../src/client/TextPreview.tsx'
-import { ZoomViewport } from '../src/client/zoom/ZoomViewport.tsx'
+import { ZoomViewport } from '../src/client/contract/zoom/ZoomViewport.tsx'
 import { byteResult, harness as previewHarness, settle, TAB_ID } from './fixtures.client.ts'
 
 let resize: ReturnType<typeof mockResize>

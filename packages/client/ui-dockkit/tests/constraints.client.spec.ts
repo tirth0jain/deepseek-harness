@@ -3,13 +3,13 @@
  * clamping. The model itself stays unbounded; these rules gate dispatch.
  */
 import { describe, expect, it } from 'vitest'
-import { applyOp } from '../src/client/engine/operations.ts'
+import { applyOp } from '../src/client/contract/engine/operations.ts'
 import {
   canSplit, clampSizes, DOCK_ZONES, dockPaneCount, MAX_DOCK_PANES, MIN_PANE_FRACTION, zoneAt, zoneSplit,
-} from '../src/client/engine/constraints.ts'
-import { createIdMinter, createInitialState } from '../src/client/engine/initial.ts'
+} from '../src/client/contract/engine/constraints.ts'
+import { createIdMinter, createInitialState } from '../src/client/contract/engine/initial.ts'
 import { seedTab } from './fixtures.client.ts'
-import { getPane } from '../src/client/engine/tree.ts'
+import { getPane } from '../src/client/contract/engine/tree.ts'
 import type { LayoutState } from '../src/client/contract/types.ts'
 
 /** Split the root pane repeatedly until the docked grid holds `count` panes. */

@@ -7,9 +7,9 @@ import { SlotTestRuntime } from '@deepseek-ai/dsh-client-test-runtime'
 import { LocaleRuntime } from '@deepseek-ai/dsh-client-locale/client'
 import type { UseSidebarRightTabInfo } from '@deepseek-ai/dsh-client-ui-sidebar-right/client'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { DocumentPreviewRegistry } from '../src/client/document/registry.ts'
-import { documentTabInfoFactory } from '../src/client/document/contract.ts'
-import { apply, MARKDOWN_BODY_ID, markdownDefinition } from '../src/client/markdown/index.ts'
+import { DocumentPreviewRegistry } from '../src/client/contract/document/registry.ts'
+import { documentTabInfoFactory } from '../src/client/contract/document/contract.ts'
+import { apply, MARKDOWN_BODY_ID, markdownDefinition } from '../src/client/contract/markdown/index.ts'
 import { brandString } from '@deepseek-ai/dsh-brand'
 
 const runtimes: SlotTestRuntime[] = []

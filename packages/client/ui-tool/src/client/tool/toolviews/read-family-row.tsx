@@ -9,7 +9,7 @@
 import type { ReactNode } from 'react'
 import { IconBrowseOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { ContextMenuBindings } from '@deepseek-ai/dsh-client-ui-context-menu/client'
-import { toolFileTarget, type ToolFileInjected } from '../file-menu.ts'
+import { toolFileTarget, type ToolFileInjected } from '../../contract/file-menu.ts'
 import type { PropsRenderSlots } from '@deepseek-ai/dsh-client-ui-slots/client'
 import type { ToolCallViewProps } from '../../contract/slots.ts'
 import { toolRowModel } from '../models/tool-call-model.ts'

@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
 import { FailureNotice, useRetryNotice } from './FailureNotice.tsx'
-import { MarkdownText, type MarkdownLabels, type MarkdownPathImages } from './markdown/MarkdownText.tsx'
+import { MarkdownText, type MarkdownLabels, type MarkdownPathImages } from './contract/markdown/MarkdownText.tsx'
 import css from './DetailDocument.module.css'
 
 /** One read of a long Markdown description, such as a plugin's detail document. */

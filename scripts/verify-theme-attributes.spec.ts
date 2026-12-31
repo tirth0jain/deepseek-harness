@@ -26,7 +26,7 @@ describe('verify-theme-attributes', () => {
 
   it('scans feature plugin sources and experimental packages with a Client half, but not the theme owners', () => {
     const experimental = new Set(['forge'])
-    expect(isScannedSource('packages/client/ui-workspace/src/client/rows/Rows.module.css', experimental)).toBe(true)
+    expect(isScannedSource('packages/client/ui-workspace/src/client/contract/rows/Rows.module.css', experimental)).toBe(true)
     expect(isScannedSource('packages/client/ui-workspace/src/client/rows/Rows.tsx', experimental)).toBe(true)
     expect(isScannedSource('packages/experimental/forge/src/client/a.ts', experimental)).toBe(true)
     expect(isScannedSource('packages/experimental/headless/src/a.ts', experimental)).toBe(false)

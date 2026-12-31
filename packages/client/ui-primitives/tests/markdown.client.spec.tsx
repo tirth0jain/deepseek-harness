@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { JsonBlock, MarkdownText } from './markdown-test-components.tsx'
 import { LinkIconMedium, MarkdownDelegateProvider } from '../src/client/index.ts'
-import { cjkFriendlyStrong } from '../src/client/markdown/cjkFriendlyStrong.ts'
+import { cjkFriendlyStrong } from '../src/client/contract/markdown/cjkFriendlyStrong.ts'
 
 afterEach(cleanup)
 

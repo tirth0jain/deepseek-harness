@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import type { KeyboardEventHandler, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import clsx from 'clsx'
-import { IconCloseOutlineRegular, IconWarningOutlineRegular } from './icons/index.tsx'
+import { IconCloseOutlineRegular, IconWarningOutlineRegular } from './contract/icons/index.tsx'
 import { useModalLayer } from './useModalLayer.ts'
 import css from './Modal.module.css'
 

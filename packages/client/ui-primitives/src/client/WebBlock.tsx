@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { MarkdownText, type MarkdownLabels } from './markdown/MarkdownText.tsx'
+import { MarkdownText, type MarkdownLabels } from './contract/markdown/MarkdownText.tsx'
 import { LinkIconMedium } from './LinkIcon.tsx'
 import css from './WebBlock.module.css'
 

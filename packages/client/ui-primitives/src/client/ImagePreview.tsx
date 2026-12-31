@@ -1,6 +1,6 @@
 /** Passive, contained image preview for Markdown image links. */
 import { useState } from 'react'
-import { IconLoadingOutlineRegular } from './icons/index.tsx'
+import { IconLoadingOutlineRegular } from './contract/icons/index.tsx'
 import css from './ImagePreview.module.css'
 
 /**

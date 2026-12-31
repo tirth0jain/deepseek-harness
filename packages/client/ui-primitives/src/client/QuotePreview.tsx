@@ -1,7 +1,7 @@
 /** Shared compact presentation for draft and sent text quotes. */
 
 import type { JSX, MouseEvent as ReactMouseEvent } from 'react'
-import { IconCloseOutlineRegular } from './icons/index.tsx'
+import { IconCloseOutlineRegular } from './contract/icons/index.tsx'
 import { HoverCard } from './HoverCard.tsx'
 import css from './QuotePreview.module.css'
 

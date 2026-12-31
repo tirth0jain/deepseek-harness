@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { IconInspectOutlineRegular } from './icons/index.tsx'
+import { IconInspectOutlineRegular } from './contract/icons/index.tsx'
 import css from './InspectButton.module.css'
 
 /** Props of {@link InspectButton}. */

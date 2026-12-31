@@ -33,7 +33,7 @@ import { ProjectRowItem, SessionNodeItem } from './Rows.tsx'
 import { SearchResultItem } from './SearchResultItem.tsx'
 import { FLAT_SESSION_ORDER_KEY, type SessionGroupBy } from '../stores.ts'
 import { WorkspacePickFlow, type WorkspacePickFlowHandle } from '../WorkspacePicker.tsx'
-import css from './WorkspaceBrowser.module.css'
+import css from '../contract/rows/WorkspaceBrowser.module.css'
 
 /** Pause between the latest keystroke and a Host content-search request. */
 const SEARCH_DEBOUNCE_MS = 150

@@ -4,7 +4,7 @@
 import { extractTextContent } from '@deepseek-ai/dsh-llm/message'
 import { IconBrowseOutlineRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { Context } from '@deepseek-ai/cordis'
-import { toolFileTarget, toolFileInject } from '../file-menu.ts'
+import { toolFileTarget, toolFileInject } from '../../contract/file-menu.ts'
 import { officeRowModel } from '../models/office-card-model.ts'
 import { toolRowModel } from '../models/tool-call-model.ts'
 import { ToolRow } from '../components/ToolRow.tsx'

@@ -1,9 +1,9 @@
 /** Shared language, wrapping, and clipboard controls for code cards. */
 import {
   IconCheckOutlineRegular, IconCopyOutlineRegular, IconNowrapFillRegular, IconWrapFillRegular,
-} from './icons/index.tsx'
+} from './contract/icons/index.tsx'
 import { Tooltip } from './Tooltip.tsx'
-import { supportsHighlighting } from './markdown/highlight.ts'
+import { supportsHighlighting } from './contract/markdown/highlight.ts'
 import css from './CodeCard.module.css'
 
 /** Localized language fallback and wrapping actions supplied by the card owner. */

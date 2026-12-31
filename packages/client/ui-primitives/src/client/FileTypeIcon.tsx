@@ -4,7 +4,7 @@ import { CodeFileIcon } from './CodeFileIcon.tsx'
 import {
   classifyCodeFileType, isCodeFileType, type CodeFileType, type FileTypeProjectContext,
 } from './code-file-types.ts'
-import type { IconProps } from './icons/props.ts'
+import type { IconProps } from './contract/icons/props.ts'
 import css from './FileTypeIcon.module.css'
 
 /** File categories with distinct 28px glyphs. */

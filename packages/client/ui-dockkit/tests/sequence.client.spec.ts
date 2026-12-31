@@ -3,11 +3,11 @@
  * the redo branch a new operation discards.
  */
 import { describe, expect, it } from 'vitest'
-import { replay } from '../src/client/engine/operations.ts'
-import { createIdMinter, createInitialState } from '../src/client/engine/initial.ts'
+import { replay } from '../src/client/contract/engine/operations.ts'
+import { createIdMinter, createInitialState } from '../src/client/contract/engine/initial.ts'
 import { asPane, asTab, fileTab, seedTab } from './fixtures.client.ts'
-import { EMPTY_HISTORY, isFocusOp, record, Sequencer } from '../src/client/engine/sequence.ts'
-import { dockPaneIds, getPane, getSplit } from '../src/client/engine/tree.ts'
+import { EMPTY_HISTORY, isFocusOp, record, Sequencer } from '../src/client/contract/engine/sequence.ts'
+import { dockPaneIds, getPane, getSplit } from '../src/client/contract/engine/tree.ts'
 import type { LayoutState, PaneId, TabId } from '../src/client/contract/types.ts'
 
 interface Fixture {

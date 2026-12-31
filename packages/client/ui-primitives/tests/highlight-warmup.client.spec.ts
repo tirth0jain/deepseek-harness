@@ -27,7 +27,7 @@ describe('highlighter warm-up', () => {
     vi.stubGlobal('requestIdleCallback', vi.fn((callback: () => void) => { idle.push(callback); return idle.length }))
     const timeout = vi.spyOn(globalThis, 'setTimeout')
 
-    const { highlightToHtml } = await import('../src/client/markdown/highlight.ts')
+    const { highlightToHtml } = await import('../src/client/contract/markdown/highlight.ts')
 
     expect(timeout).not.toHaveBeenCalled()
     expect(idle).toHaveLength(1)

@@ -1,7 +1,7 @@
 /** Menu search input with a leading magnifier and an optional clear button. */
 import type { ComponentPropsWithoutRef, Ref } from 'react'
 import clsx from 'clsx'
-import { IconCloseFillRegular, IconSearchOutlineRegular } from './icons/index.tsx'
+import { IconCloseFillRegular, IconSearchOutlineRegular } from './contract/icons/index.tsx'
 import css from './SearchField.module.css'
 
 /**

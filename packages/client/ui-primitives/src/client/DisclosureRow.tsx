@@ -1,6 +1,6 @@
 import { memo, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import clsx from 'clsx'
-import { IconChevronDownOutlineRegular, IconChevronUpOutlineRegular } from './icons/index.tsx'
+import { IconChevronDownOutlineRegular, IconChevronUpOutlineRegular } from './contract/icons/index.tsx'
 import { TextShimmer } from './TextShimmer.tsx'
 import { DisclosureAccessory, DisclosureAccessoryProvider, useHasDisclosureAccessory } from './DisclosureAccessory.tsx'
 import css from './DisclosureRow.module.css'

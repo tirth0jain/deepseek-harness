@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import type { ReactNode } from 'react'
-import type { IconProps } from './icons/props.ts'
+import type { IconProps } from './contract/icons/props.ts'
 import type { CodeFileType } from './code-file-types.ts'
 import { CODE_FILE_ARTWORK, CODE_FILE_ICON_ID_TOKEN } from './code-file-icon-artwork.ts'
 

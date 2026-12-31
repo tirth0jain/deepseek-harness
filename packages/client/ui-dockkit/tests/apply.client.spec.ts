@@ -3,14 +3,14 @@
  * that applying its inverse returns the exact state it started from.
  */
 import { describe, expect, it } from 'vitest'
-import { applyOp, replay } from '../src/client/engine/operations.ts'
-import { createIdMinter, createInitialState } from '../src/client/engine/initial.ts'
+import { applyOp, replay } from '../src/client/contract/engine/operations.ts'
+import { createIdMinter, createInitialState } from '../src/client/contract/engine/initial.ts'
 import { asPane, asSplit, asTab, childAt, fileTab, firstTab, seedTab } from './fixtures.client.ts'
 import {
   assertNever, dockPaneIds, findParent, findTabPane, firstDockPaneId, floatIndex, floatRect, getNode, getPane, getSplit,
   getTab, normalizeSizes, onlyTabId, replaceInParent, topRightPaneId,
-} from '../src/client/engine/tree.ts'
-import type { IdMinter } from '../src/client/engine/initial.ts'
+} from '../src/client/contract/engine/tree.ts'
+import type { IdMinter } from '../src/client/contract/engine/initial.ts'
 import type { LayoutOp, LayoutState, PaneId, PaneNode, TabId } from '../src/client/contract/types.ts'
 
 interface Fixture {

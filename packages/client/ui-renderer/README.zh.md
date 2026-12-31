@@ -58,7 +58,7 @@ kind: "package-reference"
 
 ### 激活与挂载
 
-插件注入 `modules`，安装 Slot 渲染器，并提供 [`UiRenderer`](src/client/renderer.ts)。调用 `mount()` 时，[`DocumentStyles`](src/client/styles/document-styles.ts) 在 React 挂载前安装 CSS，随后通过模块记录的订阅保持同步。模块物化、依赖变化或模块失效都会同步更新已安装的资源。仅当 `record.isolation.style` 为真时，安装器才把 `record.meta().stylesheets` 生成的文本包进原生 `@scope`。替换后的记录提供新的元数据、文本和隔离标志。
+插件注入 `modules`，安装 Slot 渲染器，并提供 [`UiRenderer`](src/client/renderer.ts)。调用 `mount()` 时，[`DocumentStyles`](src/client/contract/styles/document-styles.ts) 在 React 挂载前安装 CSS，随后通过模块记录的订阅保持同步。模块物化、依赖变化或模块失效都会同步更新已安装的资源。仅当 `record.isolation.style` 为真时，安装器才把 `record.meta().stylesheets` 生成的文本包进原生 `@scope`。替换后的记录提供新的元数据、文本和隔离标志。
 
 每个已安装的 `<style>` 都带有 `data-plugin`（包名）和 `data-path`（该表在 `meta().stylesheets` 中的键）。已加载依赖包的样式排在使用方之前。同一个包的同一路径共用一个样式节点；若文本冲突，保留已安装的文本。`meta()` 执行失败时，该模块记录不提供样式表；`text(context)` 失败则只跳过对应的表。渲染器通过 `console.error` 报告一次错误，照常安装其余样式。生成函数失败后，仅在模块记录被替换时重试。实时替换期间，旧样式保留到旧插件卸载完成，与组件挂载无关。
 
