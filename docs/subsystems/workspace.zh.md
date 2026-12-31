@@ -682,7 +682,8 @@ Host service backing the generated `ctx.remote.workspace` namespace.
 
 /**
  * Stream a complete Workspace baseline followed by ordered increments. A
- * non-owner receives only the Workspaces and Sessions `allows()` admits.
+ * scoped caller receives only the Workspaces inside the directories it owns,
+ * and a non-owner receives only the Workspaces and Sessions `allows()` admits.
  * When a delivered Workspace is no longer admitted at its next change, the
  * next change of its default environment, or the next order change, the
  * stream sends a `replace` frame with the complete filtered state instead

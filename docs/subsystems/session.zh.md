@@ -1408,7 +1408,7 @@ async downloadAttachment( request: SessionAttachmentDownloadRequest, signal: Abo
  * @param request - target Session.
  * @returns acknowledgement that queue resumption was admitted.
  */
-@Remote('resumeQueue') resumeQueue(request: SessionResumeQueueRequest): Promise<SessionResumeQueueValue>
+@Remote('resumeQueue') async resumeQueue(request: SessionResumeQueueRequest): Promise<SessionResumeQueueValue>
 
 /**
  * Cancel one active Agent turn without dropping its pending inbox.
