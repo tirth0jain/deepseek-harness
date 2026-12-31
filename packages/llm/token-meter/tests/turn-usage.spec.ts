@@ -181,6 +181,11 @@ describe('deriveTurnTokenUsage', () => {
       outputTokens: 50,
       totalTokens: 410,
       cacheReadTokens: 120,
+      attempts: [
+        { at: 3, uncachedInputTokens: 100, outputTokens: 20, cacheReadTokens: 50 },
+        { at: 5, uncachedInputTokens: 100, outputTokens: 20, cacheReadTokens: 50 },
+        { at: 7, uncachedInputTokens: 40, outputTokens: 10, cacheReadTokens: 20, route: { provider: 'deepseek', model: 'deepseek-chat' } },
+      ],
     })
   })
 

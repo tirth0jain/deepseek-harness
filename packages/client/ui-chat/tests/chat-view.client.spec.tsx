@@ -3909,10 +3909,12 @@ describe('ChatView', () => {
   it('the settled footer shows usage and per-turn speed only in Detailed mode', () => {
     const first: AssistantMessageNode = {
       kind: 'assistant', seq: 2, time: 2_000, turn: 1, step: 1, blocks: [{ kind: 'text', text: 'mid' }],
+      timing: { stepStartTime: 1_000, firstTokenTime: 2_200, completedTime: 5_200 },
       usage: { outputTokens: 40 },
     }
     const second: AssistantMessageNode = {
       kind: 'assistant', seq: 16, time: 16_000, turn: 1, step: 2, blocks: [{ kind: 'text', text: 'final' }],
+      timing: { stepStartTime: 10_000, firstTokenTime: 10_200, completedTime: 12_200 },
       usage: { outputTokens: 60 },
     }
     const h = makeHarness({

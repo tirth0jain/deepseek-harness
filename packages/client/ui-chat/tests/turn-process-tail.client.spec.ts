@@ -114,7 +114,11 @@ describe('Turn nodes in partial windows', () => {
     }
     const step = complete.timeline.turns.get(1)?.steps[0]
     expect(step?.start?.time).toBe(2_000)
-    expect(step?.data.get('assistant-step')?.finalNode).toEqual(message)
+    if (message === undefined) throw new Error('expected the settled Assistant message')
+    expect(step?.data.get('assistant-step')?.finalNode).toEqual({
+      ...message,
+      timing: { stepStartTime: 2_000, firstTokenTime: 2_200, completedTime: 3_000 },
+    })
     expect(complete.timeline.turns.get(1)?.steps[0]?.data.get('assistant-step')?.finalNode?.timing)
       .toEqual({ stepStartTime: 2_000, firstTokenTime: 2_200, completedTime: 3_000 })
   })
