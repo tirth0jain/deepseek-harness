@@ -434,14 +434,17 @@ describe('Session attachment authorization', () => {
   ] as const)('reads the declared %s %s content without rewriting it', async (type, field) => {
     const ref = imageRef(`${type}-${field}`)
     const content = [{ type: 'image', attachment: ref }]
-    const message = type === 'team/message/queued' ? { content }
-      : type === 'tool/result' ? {
+    const message = (() => {
+      if (type === 'team/message/queued') return { content }
+      if (type === 'tool/result') return {
         id: 'declared-message', role: 'tool', source: { kind: 'tool', callId: 'declared-call' },
         toolCallId: 'declared-call', isError: false, content,
-      } : {
+      }
+      return {
         id: 'declared-message', role: type === 'developer/message' ? 'developer' : 'system',
         source: { kind: 'system-prompt' }, content,
       }
+    })()
     const data = field === 'message' ? { message } : { [field]: content }
     const events = [event(type, SessionSeq(0), data)]
     const saved = JSON.stringify(events)

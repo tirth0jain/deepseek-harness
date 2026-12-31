@@ -1,7 +1,7 @@
 /** Browser-safe request, result, and lifecycle vocabulary for the Session Remote service. */
 
 import type {} from '@deepseek-ai/dsh-agent/types'
-import type { AttachmentIdType } from '@deepseek-ai/dsh-attachment'
+import type { AttachmentId } from '@deepseek-ai/dsh-attachment/types'
 import type {
   ImageAttachmentLimits, ImageAttachmentRef, ImageMediaType,
 } from '@deepseek-ai/dsh-attachment/types'
@@ -359,7 +359,7 @@ export interface SessionAttachmentDownloadRequest {
   /** Session whose log is the authorization for the read. */
   readonly sessionId: SessionId
   /** Durable attachment identity named by that Session's log. */
-  readonly attachmentId: AttachmentIdType
+  readonly attachmentId: AttachmentId
 }
 
 /** Durable image read response value. */

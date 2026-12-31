@@ -137,9 +137,9 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
     : undefined
   const stepRunsGroupedHere = usePresentation(policy =>
     stepRunsGrouped(policy.stepGrouping, turnStatus === 'open', bottom === true && deferCollapse))
-  const owner = useMemo<ChatNodeOwnerProps | null>(() => node === undefined
-    ? null
-    : {
+  const owner = useMemo<ChatNodeOwnerProps | null>(() => {
+    if (node === undefined) return null
+    return {
       ...groupPart === undefined ? {} : { groupPart },
       cwd,
       openFile,
@@ -152,7 +152,8 @@ export const ChatNodeSeat = memo(function ChatNodeSeat({
       costOf,
       turnProcess,
       stepRunsGrouped: stepRunsGroupedHere,
-    }, [
+    }
+  }, [
     node, groupPart, cwd, openFile, inspectCall, inspectRequest, forkAt,
     loadImage, attachmentDownloadUrl, fileMentions, costOf, turnProcess, stepRunsGroupedHere,
   ])

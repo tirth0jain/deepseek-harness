@@ -183,9 +183,8 @@ function requestCost(
   const amount = estimateUsageCost(usage, bandRate(schedule, band))
   // A flat tariff has no band to name: reporting "off-peak" for a rate that
   // never moves would state a distinction the route did not make.
-  return amount === undefined
-    ? undefined
-    : { amount, band: schedule.peak === undefined ? undefined : band }
+  if (amount === undefined) return undefined
+  return { amount, band: schedule.peak === undefined ? undefined : band }
 }
 
 function addUsage(
