@@ -1,7 +1,8 @@
-/** Turn-node Locations and Assistant timing across partial windows and transient retirement. */
+/** Turn-node Locations and Assistant messages across partial windows and transient retirement. */
 import { describe, expect, it } from 'vitest'
 import { brandString } from '@deepseek-ai/dsh-brand'
-import { createAssistantMessage, createToolResultMessage, type LlmAttemptId, type ToolCallId } from '@deepseek-ai/dsh-llm'
+import { createAssistantMessage, createToolResultMessage } from '@deepseek-ai/dsh-llm/src/message.ts'
+import type { LlmAttemptId, ToolCallId } from '@deepseek-ai/dsh-llm/types'
 import { AssistantStreamAccumulator } from '@deepseek-ai/dsh-llm/assistant-stream'
 import { SessionSeq, type SessionEvent } from '@deepseek-ai/dsh-session/types'
 import type {
@@ -57,7 +58,7 @@ function harness(entries: readonly SessionEventLikeEntry[], hasMore = true) {
 }
 
 describe('Turn nodes in partial windows', () => {
-  it('retains Step Locations and first-token timing through message settlement, replay, and prepend', () => {
+  it('retains Step Locations and the Assistant message through message settlement, replay, and prepend', () => {
     const value = harness(deltas)
     const committed: SessionAssistantSettlementEntry = { type: 'event', event: {
       type: 'assistant/message', seq: SessionSeq(3), time: 3_000, surfaceOp: 'append', data: {
@@ -66,8 +67,8 @@ describe('Turn nodes in partial windows', () => {
       },
     } }
     value.assembler.append(committed)
-    expect(value.read().timeline.turns.get(1)?.steps[0]?.data.get('assistant-step')?.finalNode?.timing)
-      .toMatchObject({ stepStartTime: null, firstTokenTime: 2_200, completedTime: 3_000 })
+    const message = value.read().timeline.turns.get(1)?.steps[0]?.data.get('assistant-step')?.finalNode
+    expect(message).toMatchObject({ time: 3_000, blocks: [{ kind: 'tool-call', callId, name: 'write', argsRaw: toolBlock.arguments }] })
     const closing = [
       entry({ type: 'tool/call', seq: SessionSeq(4), time: 4_000,
         data: { turn: 1, step: 1, callId, name: 'write', arguments: toolBlock.arguments } }),
@@ -98,6 +99,9 @@ describe('Turn nodes in partial windows', () => {
       expect(node?.location).toMatchObject({ kind: 'step', turn: { turn: 1 }, step: { step: 1 } })
       expect(node?.data).toEqual(replay.nodes.values().find(node => node.kind === kind)?.data)
     }
+    for (const snapshot of [settled, replay]) {
+      expect(snapshot.timeline.turns.get(1)?.steps[0]?.data.get('assistant-step')?.finalNode).toEqual(message)
+    }
     expect(settled.timeline.turns.get(1)?.steps[0]?.data.get('assistant-step')?.finalNode?.timing)
       // The replay reads the first-token instant back from the durable stream
       // record, so a partial window times the same as the live settlement.
@@ -108,6 +112,9 @@ describe('Turn nodes in partial windows', () => {
       expect(complete.nodes.values().find(node => node.kind === kind)?.location)
         .toMatchObject({ kind: 'turn', turn: { turn: 1 } })
     }
+    const step = complete.timeline.turns.get(1)?.steps[0]
+    expect(step?.start?.time).toBe(2_000)
+    expect(step?.data.get('assistant-step')?.finalNode).toEqual(message)
     expect(complete.timeline.turns.get(1)?.steps[0]?.data.get('assistant-step')?.finalNode?.timing)
       .toEqual({ stepStartTime: 2_000, firstTokenTime: 2_200, completedTime: 3_000 })
   })

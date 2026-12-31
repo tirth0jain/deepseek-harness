@@ -1,11 +1,13 @@
 import { randomUUID } from '@deepseek-ai/dsh-util-crypto'
 import { describe, expect, it, vi } from 'vitest'
-import { SessionId, SessionSeq } from '@deepseek-ai/dsh-session'
-import type {
-  ISessions,
-  SessionFace,
-  SessionReference,
-  SessionSnapshot,
+import { SessionId } from '@deepseek-ai/dsh-session/types'
+import { SessionSeq } from '@deepseek-ai/dsh-session'
+import {
+  EMPTY_INBOX_DISPLAY,
+  type ISessions,
+  type SessionFace,
+  type SessionReference,
+  type SessionSnapshot,
 } from '@deepseek-ai/dsh-api-session-controller/client'
 import { createTaskRequester } from '../src/client/actions.ts'
 import type { TaskRequest } from '../src/client/actions.ts'
@@ -26,7 +28,7 @@ function fixture(running = false) {
     running,
     removed: false,
     openState: 'open',
-    pendingSubmissions: [],
+    inbox: EMPTY_INBOX_DISPLAY,
     subagent: null,
     openError: null,
     hasMore: false,
@@ -42,6 +44,8 @@ function fixture(running = false) {
   }
   const prompt = vi.fn<SessionFace['prompt']>().mockResolvedValue({ ok: true, value: { accepted: true } })
   const session: SessionFace = {
+    workingDirectory: () => undefined,
+    executionWorkingDirectory: () => undefined,
     sessionId: id,
     getSnapshot: () => snapshot,
     subscribe: () => () => undefined,
@@ -50,6 +54,7 @@ function fixture(running = false) {
     beginSubmission: vi.fn(),
     readAttachment: vi.fn(),
     updateQueue: vi.fn(),
+    resumeQueue: vi.fn(),
     cancel: vi.fn(),
     rename: vi.fn(),
     loadOlder: vi.fn(),

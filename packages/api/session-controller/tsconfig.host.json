@@ -15,6 +15,7 @@
     "src/catalog.ts",
     "src/commands.ts",
     "src/composer-draft.ts",
+    "src/fork-cut.ts",
     "src/control.ts",
     "src/history.ts",
     "src/history/controller.ts",
@@ -53,6 +54,9 @@
     },
     {
       "path": "../../core/session"
+    },
+    {
+      "path": "../../core/session-data"
     },
     {
       "path": "../../core/session-store"
@@ -104,6 +108,9 @@
     },
     {
       "path": "../../session-query/session-query"
+    },
+    {
+      "path": "../../session-search/session-search"
     },
     {
       "path": "../../skill/skill"

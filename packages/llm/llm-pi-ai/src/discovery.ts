@@ -1,25 +1,8 @@
 /**
- * Answering "which models can this provider serve?" for the configuration
- * surface's "fetch available models" action.
- *
- * A route the installed pi-ai catalog ships is answered **from that catalog**,
- * with no network call at all: pi-ai's registry is the authoritative list for
- * its own providers, and it carries the capacities a listing endpoint would
- * not disclose. Only a route the catalog does not describe — a gateway, a
- * self-hosted server — is interrogated over the wire.
- *
- * Neither path is a catalog refresh. Nothing here is stored: the request
- * carries a draft the user is still editing, and the reply is candidate
- * metadata the surface offers for adoption. `cordis.patch.yml` remains the only
- * thing that decides what a route serves.
- *
- * OpenAI-compatible, Anthropic Messages, and Gemini protocols are interrogated
- * through their native model-listing endpoints. The OpenAI and Anthropic parser
- * accepts the standard `data` array and the enriched `models` map some
- * compatible gateways expose; Gemini replies with its own `models` array.
- * Every other protocol reports that it cannot be interrogated so the surface
- * falls back to hand-entry rather than guessing its response fields.
- *
+ * Lists model candidates for an unsaved provider draft. Use the installed catalog offline for known
+ * routes. Query only supported protocols for unknown routes and leave other models to manual entry.
+ * Discovery never updates configuration.
+ * @see [Discover models from endpoints](../README.md#discover-models-from-endpoints)
  * @module dsh-llm-pi-ai/discovery
  */
 
@@ -117,16 +100,8 @@ function label(...candidates: readonly unknown[]): string | undefined {
 }
 
 /**
- * Join the endpoint base with the protocol's listing path. The base is
- * treated as a prefix rather than a URL to resolve against, so a deployment
- * path such as `https://gateway.example/openai/v1` keeps its segments instead
- * of losing them to `URL` resolution. OpenAI protocols list at
- * `{baseURL}/models`, and Gemini at `{baseURL}/models` with a page size,
- * because its `baseURL` already carries the API version. Anthropic lists at
- * `{root}/v1/models`, where the root is the base without trailing slashes and
- * without one trailing `/v1` segment: gateway documentation publishes both
- * spellings of the same root. Only this listing URL normalizes that segment;
- * model requests receive the configured `baseURL` unchanged.
+ * Append the listing path to the full configured prefix so gateway path segments survive. Normalize
+ * one trailing /v1 only for Anthropic listing. Leave the inference URL untouched.
  */
 function listingUrl(baseURL: string, api: string): string {
   const base = baseURL.replace(/\/+$/, '')
@@ -180,18 +155,8 @@ async function readBounded(response: Response, url: string): Promise<string> {
 }
 
 /**
- * Read one supported model-listing reply. The standard `data` array takes
- * precedence when both supported formats are present. An enriched `models`
- * map uses each property key as the endpoint-facing id; its nested `id` is
- * only a fallback for an empty key because gateways may put a canonical model
- * identity there instead of the alias they accept on requests. Only
- * object-valued map entries are models; primitive properties are ignored
- * because they may be directory metadata rather than model records.
- *
- * Entries without a usable id are skipped rather than failing the whole
- * interrogation: a single malformed row should not deny the user the rest of
- * a working endpoint's catalog. Missing names fall back to the adopted id so
- * the Web form receives a complete human-readable row.
+ * Prefer the standard data array. In a models map the key is the request alias and the nested ID is
+ * only a fallback. Ignore metadata and unusable rows without discarding the remaining candidates.
  */
 function readListing(body: unknown): LlmDiscoveredModel[] {
   const listing = body as { data?: unknown; models?: unknown } | null

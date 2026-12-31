@@ -75,12 +75,6 @@
   color: var(--dsw-alias-state-error-primary);
 }
 
-.failure {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
 .notice {
   display: flex;
   align-items: flex-start;
@@ -349,7 +343,7 @@
 
 .facts code {
   padding: 2px 6px;
-  border-radius: 4px;
+  border-radius: var(--dsw-radius-xs);
   background: var(--dsw-alias-bg-module-platform);
   box-decoration-break: clone;
   font-family: var(--ds-font-family-code);

@@ -21,11 +21,11 @@ import { describe, expect, it, vi } from 'vitest'
 import { ApiSessionAgentController } from '../src/agent.ts'
 import { SessionCommandController } from '../src/commands.ts'
 import {
-  MemorySessionDataService, unsupportedModel, createInboxStub, createLiveSession, createUnpublishedSession,
+  MemorySessionDataService, unsupportedModel, createInboxStub, createLiveSession, createUnpublishedSession, registerTestAgent,
 } from '@deepseek-ai/dsh-agent-loop-testkit'
 import { installSessionReadTestServices, testSessionPersistence } from './test-remote.ts'
 
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepseek-ai/dsh-llm/types' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }
@@ -39,15 +39,16 @@ async function commandHarness(
   agent: Agent
   inbox: Inbox
   steer: ReturnType<typeof vi.fn>
+  wake: ReturnType<typeof vi.fn>
   cancel: ReturnType<typeof vi.fn>
   resolveAgent: ReturnType<typeof vi.fn>
 }> {
   const ctx = new Context()
-  await ctx.plugin(SessionStore)
-  await ctx.plugin(MemorySessionDataService)
-  await ctx.plugin(SessionProjectionRegistry)
-  await ctx.plugin(AgentRegistry)
-  await ctx.plugin(TypertRegistry)
+  await ctx.use(SessionStore)
+  await ctx.use(MemorySessionDataService)
+  await ctx.use(SessionProjectionRegistry)
+  await ctx.use(AgentRegistry)
+  await ctx.use(TypertRegistry)
   await installSessionReadTestServices(ctx)
   await ctx.sessionProjections.register(subagentIdentityProjectionDefinition)
   const sessionId = brandString<SessionId>('commands-session')
@@ -91,6 +92,7 @@ async function commandHarness(
   }
   const inbox = createInboxStub()
   const steer = vi.fn((message: UserMessage) => { inbox.append('next-step', message) })
+  const wake = vi.fn()
   const cancel = vi.fn()
   const agent = {
     id: session.id,
@@ -99,6 +101,7 @@ async function commandHarness(
     runMaintenance: async () => { throw new Error('unexpected maintenance') },
     send: vi.fn(),
     inject: vi.fn(),
+    wake,
     session,
     model: unsupportedModel(),
     inbox,
@@ -108,7 +111,7 @@ async function commandHarness(
     followup: vi.fn(),
     cancel,
   } satisfies Agent
-  await ctx.agents.register(agent)
+  await registerTestAgent(ctx, agent)
   ctx.provide('workspaceRegistry', { get: () => undefined, list: () => [] } as never)
   ctx.provide('agentDefaultModel', {
     currentSelection: () => ({ provider: 'fixture', model: 'fixture-model' }),
@@ -125,6 +128,7 @@ async function commandHarness(
     agent,
     inbox,
     steer,
+    wake,
     cancel,
     resolveAgent,
   }
@@ -150,10 +154,10 @@ describe('Session queue commands', () => {
 
   it('preserves the cold Agent resolver rejection', async () => {
     const ctx = new Context()
-    await ctx.plugin(SessionStore)
-    await ctx.plugin(MemorySessionDataService)
-    await ctx.plugin(SessionProjectionRegistry)
-    await ctx.plugin(AgentRegistry)
+    await ctx.use(SessionStore)
+    await ctx.use(MemorySessionDataService)
+    await ctx.use(SessionProjectionRegistry)
+    await ctx.use(AgentRegistry)
     const error = new RemoteError('session/agent-busy', 'owned by a child', { reason: 'subagent-owned' })
     const controller = new SessionCommandController(ctx, {
       resolveAgent: () => Promise.resolve({ error }),
@@ -342,6 +346,39 @@ describe('Session queue commands', () => {
       expect(inbox.nextTurn).toEqual([queued])
       await ctx.fiber.dispose()
     }
+  })
+
+  it('wakes an ordinary or continuable child agent to resume pending queue items', async () => {
+    const { ctx, controller, agent, inbox, wake, resolveAgent } = await commandHarness()
+    // Empty inbox delegates to agent.wake() (a no-op on the driver) and resolves idempotently.
+    expect(await controller.resumeQueue({ sessionId: agent.id })).toEqual({ accepted: true })
+    expect(wake).toHaveBeenCalledTimes(1)
+
+    const queued = createUserMessage({ content: [{ type: 'text', text: 'queued' }], source: { kind: 'user' } })
+    inbox.append('next-turn', queued)
+    expect(await controller.resumeQueue({ sessionId: agent.id })).toEqual({ accepted: true })
+    expect(wake).toHaveBeenCalledTimes(2)
+
+    // Cold resolution path and missing session error.
+    vi.spyOn(ctx.agents, 'get').mockReturnValueOnce(undefined).mockReturnValueOnce(undefined)
+    expect(await controller.resumeQueue({ sessionId: agent.id })).toEqual({ accepted: true })
+    expect(resolveAgent).toHaveBeenCalledWith(agent.id)
+    expect(wake).toHaveBeenCalledTimes(3)
+    await expectFailure(controller.resumeQueue({ sessionId: brandString<SessionId>('missing') }), 'session/not-found')
+    await ctx.fiber.dispose()
+
+    // Continuable child is allowed; one-shot child is blocked behind the ownership fence.
+    const child = await commandHarness('continuable')
+    child.inbox.append('next-step', createUserMessage({ content: [{ type: 'text', text: 'pending' }], source: { kind: 'user' } }))
+    expect(await child.controller.resumeQueue({ sessionId: child.agent.id })).toEqual({ accepted: true })
+    expect(child.wake).toHaveBeenCalledOnce()
+    await child.ctx.fiber.dispose()
+
+    const oneShot = await commandHarness('one-shot')
+    oneShot.inbox.append('next-turn', createUserMessage({ content: [{ type: 'text', text: 'blocked' }], source: { kind: 'user' } }))
+    await expectFailure(oneShot.controller.resumeQueue({ sessionId: oneShot.agent.id }), 'session/agent-busy')
+    expect(oneShot.wake).not.toHaveBeenCalled()
+    await oneShot.ctx.fiber.dispose()
   })
 })
 
@@ -583,4 +620,3 @@ async function collect(bytes: AsyncIterable<Uint8Array>): Promise<Uint8Array> {
 function fileRef(id: string, name: string, bytes: number): FileAttachmentRef {
   return { attachmentId: AttachmentId(id), name, bytes }
 }
-

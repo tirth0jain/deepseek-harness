@@ -127,8 +127,8 @@ export function apply(ctx: Context, config?: ConnectionConfig): void {
   }
   assertImageBodyCapacity(ctx, maxRequestBodyBytes)
   new ConnectionAuthentication(ctx)
-  const connection = new HostConnectionService(ctx, trustedHosts, { browserAuth })
-  ctx.inject(['connection.authentication'], (connectionCtx) => {
+  ctx.inject(['connection:authentication'], (connectionCtx) => {
+    const connection = new HostConnectionService(connectionCtx, trustedHosts, { browserAuth })
     connectionCtx.inject(['webServer'], (webCtx) => {
       assertImageBodyCapacity(webCtx, maxRequestBodyBytes)
       const fetchHandler = connection.createSharedFetchHandler(API_PATH)

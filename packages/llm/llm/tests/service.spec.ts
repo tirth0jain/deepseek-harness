@@ -11,6 +11,7 @@ import LlmRuntime, {
   LlmAdapter,
   LlmError,
   type ProviderRequestId,
+  type ProviderTraceId,
   type ReasoningEffortId,
   resolveRetryPolicy,
   StreamChunk,
@@ -32,7 +33,7 @@ import type {
 } from '@deepseek-ai/dsh-llm'
 
 import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepseek-ai/dsh-llm/types' {
   interface MessageSourceMap {
     'test': { kind: 'test' } & ContextFormed
   }
@@ -195,7 +196,7 @@ describe('LlmRuntime', () => {
 
   it('routes stream() to the registered adapter', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     ctx.llm.registerAdapter(['test-provider'], new ScriptedAdapter(SCRIPT))
 
     const chunks: StreamChunk[] = []
@@ -205,7 +206,7 @@ describe('LlmRuntime', () => {
 
   it('sends complete declarations without deferred loading or developer updates on an undeclared route', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     const adapter = new RecordingAdapter(SCRIPT)
     ctx.llm.registerAdapter(['test-provider'], adapter)
     const changes = createDeveloperMessage({ source: { kind: 'test' }, content: [{ type: 'tool-addition', toolName: 'search' }] })
@@ -223,7 +224,7 @@ describe('LlmRuntime', () => {
 
   it.each(['in-history', 'addition-only'] as const)('projects additions and removals before %s adapter dispatch', async (mode) => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     class ToolUpdateAdapter extends RecordingAdapter {
       override async resolveModel(provider: string, model: string): Promise<LlmResolvedModelInfo> {
         return { provider, id: model, name: model, toolUpdate: mode }
@@ -274,7 +275,7 @@ describe('LlmRuntime', () => {
 
   it('trusts the immutable message creation boundary for direct calls', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     const adapter = new RecordingAdapter(SCRIPT)
     ctx.llm.registerAdapter(['test-provider'], adapter)
     const message = createMessage({
@@ -336,7 +337,7 @@ describe('LlmRuntime', () => {
       const ctx = new Context()
       if (fixture.attachments !== undefined) ctx.provide('attachments', fixture.attachments as never)
       if (fixture.fs !== undefined) ctx.provide('fs', fixture.fs as never)
-      await ctx.plugin(LlmRuntime)
+      await ctx.use(LlmRuntime)
       const adapter = new RecordingAdapter(SCRIPT)
       ctx.llm.registerAdapter(['test-provider'], adapter)
 
@@ -367,7 +368,7 @@ describe('LlmRuntime', () => {
       }
     }(SCRIPT)
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     ctx.llm.registerAdapter(['configured', 'defaulted'], adapter)
 
     expect(ctx.llm.providerRetryPolicy('configured')).toBe(configured)
@@ -385,7 +386,7 @@ describe('LlmRuntime', () => {
     const newPolicy = resolveRetryPolicy({ mode: 'normal', maxRetries: 0 }, 'new retryPolicy')
     const oldFailure = new LlmError('old route failed', 'AUTH')
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     const disposeOld = ctx.llm.registerAdapter(['route'], new class extends ThrowingAdapter {
       override providerRetryPolicy(): typeof oldPolicy {
         return oldPolicy
@@ -414,7 +415,7 @@ describe('LlmRuntime', () => {
 
   it('normalizes an unregistered provider to a terminal failure', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
 
     const chunks = await collect(ctx.llm.stream({
       provider: 'nope',
@@ -454,7 +455,7 @@ describe('LlmRuntime', () => {
       }
     }()
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     ctx.llm.registerAdapter(['test'], adapter)
 
     const chunks = await collect(ctx.llm.stream({
@@ -482,7 +483,7 @@ describe('LlmRuntime', () => {
       }
     }()
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     ctx.llm.registerAdapter(['test'], adapter)
 
     const chunks = await collect(ctx.llm.stream({
@@ -505,9 +506,10 @@ describe('LlmRuntime', () => {
       status: 429,
       providerRetryAfterMs: 1_500,
       requestId: brandString<ProviderRequestId>('req-7'),
+      traceId: brandString<ProviderTraceId>('trace-7'),
     })
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     ctx.llm.registerAdapter(['test'], new ThrowingAdapter(failure))
 
     const chunks = await collect(ctx.llm.stream({
@@ -526,6 +528,7 @@ describe('LlmRuntime', () => {
           status: 429,
           providerRetryAfterMs: 1_500,
           requestId: brandString<ProviderRequestId>('req-7'),
+          traceId: brandString<ProviderTraceId>('trace-7'),
         },
       },
     })
@@ -546,7 +549,7 @@ describe('LlmRuntime', () => {
       }
     }()
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     ctx.llm.registerAdapter(['test'], adapter)
 
     const chunks = await collect(ctx.llm.stream({
@@ -568,7 +571,7 @@ describe('LlmRuntime', () => {
     const controller = new AbortController()
     controller.abort('cancelled')
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     ctx.llm.registerAdapter(['test'], new ThrowingAdapter(new Error('stopped')))
 
     const chunks = await collect(ctx.llm.stream({
@@ -587,7 +590,7 @@ describe('LlmRuntime', () => {
   it('leaves middleware and consumer failures thrown', async () => {
     const middlewareFailure = new Error('middleware failed')
     const middlewareCtx = new Context()
-    await middlewareCtx.plugin(LlmRuntime)
+    await middlewareCtx.use(LlmRuntime)
     middlewareCtx.llm.registerAdapter(['test'], new ScriptedAdapter(SCRIPT))
     middlewareCtx.on('llm/stream', () => (async function* () {
       throw middlewareFailure
@@ -600,7 +603,7 @@ describe('LlmRuntime', () => {
 
     const consumerFailure = new Error('consumer failed')
     const consumerCtx = new Context()
-    await consumerCtx.plugin(LlmRuntime)
+    await consumerCtx.use(LlmRuntime)
     consumerCtx.llm.registerAdapter(['test'], new ScriptedAdapter(SCRIPT))
     await expect((async () => {
       for await (const _chunk of consumerCtx.llm.stream({
@@ -632,7 +635,7 @@ describe('LlmRuntime', () => {
       }
     }()
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     ctx.llm.registerAdapter(['test'], adapter)
 
     await expect((async () => {
@@ -656,7 +659,7 @@ describe('LlmRuntime', () => {
       }
     }()
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     ctx.llm.registerAdapter(['test'], adapter)
 
     for await (const _chunk of ctx.llm.stream({ provider: 'test', model: 'test', messages: [] })) break
@@ -664,9 +667,9 @@ describe('LlmRuntime', () => {
 
   it('unregisters adapters when the owning fiber is disposed (HMR safety)', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
 
-    const fiber = await ctx.plugin(Object.assign((inner: Context) => {
+    const fiber = await ctx.use(Object.assign((inner: Context) => {
       inner.llm.registerAdapter(['scoped-model'], new ScriptedAdapter(SCRIPT))
     }, { inject: ['llm'] }))
     expect(ctx.llm.listProviders()).toEqual([{ id: 'scoped-model', name: 'scoped-model' }])
@@ -677,7 +680,7 @@ describe('LlmRuntime', () => {
 
   it('discovers detached provider and advisory model metadata', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     const provider = { id: 'catalog', name: 'Catalog Provider' }
     const model = {
       provider: 'catalog',
@@ -706,7 +709,7 @@ describe('LlmRuntime', () => {
 
   it('reports catalog membership only for listed models of registered providers', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     ctx.llm.registerAdapter(['catalog'], new CatalogAdapter({ id: 'catalog', name: 'Catalog' }, [
       { provider: 'catalog', id: 'fast', name: 'Fast' },
     ]))
@@ -722,7 +725,7 @@ describe('LlmRuntime', () => {
 
   it('detaches advertised model badges, including their translations', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     const translated = { text: { en: 'New', zh: '新' }, tone: 'info' as const }
     const literal = { text: '1017', tone: 'neutral' as const }
     ctx.llm.registerAdapter(['catalog'], new CatalogAdapter({ id: 'catalog', name: 'Catalog' }, [
@@ -738,7 +741,7 @@ describe('LlmRuntime', () => {
 
   it('defaults adapters to their route name and an empty advisory model list', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     ctx.llm.registerAdapter(['plain'], new ScriptedAdapter(SCRIPT))
     expect(ctx.llm.listProviders()).toEqual([{ id: 'plain', name: 'plain' }])
     await expect(ctx.llm.listModels('plain')).resolves.toEqual([])
@@ -760,7 +763,7 @@ describe('LlmRuntime', () => {
     [{ provider: 'route', id: 'model', name: 'Model', toolUpdate: 'sometimes' }, 'unknown tool update mode'],
   ] as const)('rejects invalid exact model metadata (%s: %s)', async (metadata, _label) => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     const adapter = new class extends ScriptedAdapter {
       override resolveModel(): Promise<LlmResolvedModelInfo> {
         return Promise.resolve(metadata as unknown as LlmResolvedModelInfo)
@@ -774,7 +777,7 @@ describe('LlmRuntime', () => {
 
   it('preserves modality metadata through exact model resolution', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     const adapter = new class extends ScriptedAdapter {
       override resolveModel(): Promise<LlmResolvedModelInfo> {
         return Promise.resolve({
@@ -798,7 +801,7 @@ describe('LlmRuntime', () => {
 
   it('resolves detached model context independently of advisory catalog membership', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     const source = { contextWindow: 32_000 }
     ctx.llm.registerAdapter(['route'], new CatalogAdapter(
       { id: 'route', name: 'Route' },
@@ -983,7 +986,7 @@ describe('LlmRuntime', () => {
 
   it('resolves detached adapter-owned reasoning metadata and materializes its default', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     const source = {
       efforts: [
         { id: brandString<ReasoningEffortId>('standard'), name: 'Standard' },
@@ -1020,7 +1023,7 @@ describe('LlmRuntime', () => {
 
   it('materializes an adapter-owned maxTokens default while preserving an explicit cap', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     ctx.llm.registerAdapter(['route'], new CatalogAdapter(
       { id: 'route', name: 'Route' },
       [],
@@ -1049,7 +1052,7 @@ describe('LlmRuntime', () => {
     'rejects invalid adapter-owned default maxTokens %s',
     async (defaultMaxTokens) => {
       const ctx = new Context()
-      await ctx.plugin(LlmRuntime)
+      await ctx.use(LlmRuntime)
       const adapter = new class extends ScriptedAdapter {
         override resolveModel(provider: string, model: string): Promise<LlmResolvedModelInfo> {
           return Promise.resolve({ provider, id: model, name: model, defaultMaxTokens })
@@ -1071,7 +1074,7 @@ describe('LlmRuntime', () => {
     [{ efforts: [{ id: 'valid', name: 'Valid' }], defaultEffort: 'other' }, 'unknown default'],
   ] as const)('rejects invalid model reasoning metadata (%s: %s)', async (metadata, _label) => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     ctx.llm.registerAdapter(['route'], new CatalogAdapter(
       { id: 'route', name: 'Route' },
       [],
@@ -1084,7 +1087,7 @@ describe('LlmRuntime', () => {
 
   it('rejects unsupported reasoning efforts without clamping', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     ctx.llm.registerAdapter(['route'], new CatalogAdapter(
       { id: 'route', name: 'Route' },
       [],
@@ -1106,7 +1109,7 @@ describe('LlmRuntime', () => {
 
   it('resolves reasoning defaults at the final adapter boundary after routing middleware', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     const adapter = new class extends RecordingAdapter {
       override resolveModel(provider: string, model: string): Promise<LlmResolvedModelInfo> {
         const reasoning: LlmModelReasoningInfo = {
@@ -1148,7 +1151,7 @@ describe('LlmRuntime', () => {
 
   it('pins one adapter registration across asynchronous exact-model resolution and dispatch', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     const started = Promise.withResolvers<undefined>()
     const reasoning = Promise.withResolvers<LlmModelReasoningInfo>()
     const first = new class extends RecordingAdapter {
@@ -1191,7 +1194,7 @@ describe('LlmRuntime', () => {
 
   it('prepares a one-shot registration-bound call and rejects config drift', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     const adapter = new CatalogAdapter(
       { id: 'route', name: 'Route' },
       [],
@@ -1243,7 +1246,7 @@ describe('LlmRuntime', () => {
     [brandString<ReasoningEffortId>('minimum'), 'minimum', {}],
   ])('preserves concrete reasoning selection %s during preparation', async (selection, expected, defaults) => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     const adapter = new class extends RecordingAdapter {
       override resolveModel(provider: string, model: string): Promise<LlmResolvedModelInfo> {
         return Promise.resolve({
@@ -1268,7 +1271,7 @@ describe('LlmRuntime', () => {
 
   it('composes controls once before defaults while retaining the captured route', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     const metadata: LlmResolvedModelInfo = {
       provider: 'route', id: 'model', name: 'Model', defaultMaxTokens: 8_192,
       reasoning: {
@@ -1315,7 +1318,7 @@ describe('LlmRuntime', () => {
 
   it('applies defaults to controls omitted by the configuration function', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     ctx.llm.registerAdapter(['route'], new CatalogAdapter(
       { id: 'route', name: 'Route' }, [], {},
       { model: { efforts: [{ id: brandString<ReasoningEffortId>('high'), name: 'High' }], defaultEffort: brandString<ReasoningEffortId>('high') } },
@@ -1334,7 +1337,7 @@ describe('LlmRuntime', () => {
 
   it('rejects callback failures and unsupported configured effort before dispatch', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     const adapter = new RecordingAdapter(SCRIPT)
     ctx.llm.registerAdapter(['route'], adapter)
     const failure = new Error('configuration unavailable')
@@ -1349,7 +1352,7 @@ describe('LlmRuntime', () => {
 
   it('skips configuration when cancellation precedes preparation or occurs during model lookup', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     const abort = new AbortController()
     const failure = new Error('cancelled preparation')
     let lookups = 0
@@ -1372,7 +1375,7 @@ describe('LlmRuntime', () => {
 
   it('rejects cancellation raised during configuration before returning a prepared call', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     const adapter = new RecordingAdapter(SCRIPT)
     ctx.llm.registerAdapter(['route'], adapter)
     const abort = new AbortController()
@@ -1386,7 +1389,7 @@ describe('LlmRuntime', () => {
 
   it('reuses one exact-model lookup for prepared config and context metadata', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     let resolutions = 0
     const source = { contextWindow: 128_000 }
     const adapter = new class extends ScriptedAdapter {
@@ -1428,7 +1431,7 @@ describe('LlmRuntime', () => {
 
   it('binds adapter-owned capabilities and dispatch to one prepared generation', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     let generation = 'first'
     let dispatched: string | undefined
     const adapter = new class extends ScriptedAdapter {
@@ -1463,7 +1466,7 @@ describe('LlmRuntime', () => {
 
   it('projects historical images to stable text only after the loop-visible waterfall', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     const seen: GenerateOptions[] = []
     const adapter = new class extends ScriptedAdapter {
       override resolveModel(provider: string, model: string): Promise<LlmResolvedModelInfo> {
@@ -1519,7 +1522,7 @@ describe('LlmRuntime', () => {
 
   it('passes cancellation through exact-model resolution', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     const started = Promise.withResolvers<undefined>()
     const adapter = new class extends ScriptedAdapter {
       override resolveModel(
@@ -1560,7 +1563,7 @@ describe('LlmRuntime', () => {
     'rejects invalid adapter model context %s',
     async (contextWindow) => {
       const ctx = new Context()
-      await ctx.plugin(LlmRuntime)
+      await ctx.use(LlmRuntime)
       ctx.llm.registerAdapter(['route'], new CatalogAdapter(
         { id: 'route', name: 'Route' },
         [],
@@ -1573,7 +1576,7 @@ describe('LlmRuntime', () => {
 
   it('captures a declared in-history system prompt update mode and rejects any other mode', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     ctx.llm.registerAdapter(['route'], new CatalogAdapter(
       { id: 'route', name: 'Route' },
       [],
@@ -1601,7 +1604,7 @@ describe('LlmRuntime', () => {
     [{ id: 'route', name: '' }, 'empty name'],
   ] as const)('rejects invalid provider metadata atomically (%s: %s)', async (metadata, _label) => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     const adapter = new CatalogAdapter(metadata as unknown as LlmProviderInfo, [])
     expect(() => ctx.llm.registerAdapter(['route'], adapter)).toThrow(expect.objectContaining({ code: 'INVALID_ADAPTER' }))
     expect(ctx.llm.listProviders()).toEqual([])
@@ -1617,7 +1620,7 @@ describe('LlmRuntime', () => {
     [{ provider: 'route', id: 'm', name: 'M', description: 1 }, 'non-string description'],
   ] as const)('rejects invalid model metadata (%s: %s)', async (metadata, _label) => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     ctx.llm.registerAdapter(['route'], new CatalogAdapter(
       { id: 'route', name: 'Route' },
       [metadata as unknown as LlmModelInfo],
@@ -1627,7 +1630,7 @@ describe('LlmRuntime', () => {
 
   it('rejects duplicate model ids in one provider catalog', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     const model = { provider: 'route', id: 'same', name: 'Same' }
     ctx.llm.registerAdapter(['route'], new CatalogAdapter({ id: 'route', name: 'Route' }, [model, model]))
     await expect(ctx.llm.listModels('route')).rejects.toMatchObject({ code: 'INVALID_CATALOG' })
@@ -1635,7 +1638,7 @@ describe('LlmRuntime', () => {
 
   it('lets llm/stream waterfall listeners wrap the underlying stream', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     ctx.llm.registerAdapter(['test-model'], new ScriptedAdapter(SCRIPT))
 
     ctx.on('llm/stream', function (_options, next) {
@@ -1653,9 +1656,60 @@ describe('LlmRuntime', () => {
     expect(chunks[0]).toMatchObject({ index: 99 })
   })
 
+  it.each([true, false])('lowers the output cap sent to the adapter when the context window leaves less room (frozen request: %s)', async (frozen) => {
+    const ctx = new Context()
+    await ctx.use(LlmRuntime)
+    const adapter = new RecordingAdapter(SCRIPT)
+    adapter.resolveModel = async (provider, model) => ({
+      provider,
+      id: model,
+      name: model,
+      context: { contextWindow: 4_000 },
+    })
+    ctx.llm.registerAdapter(['test-model'], adapter)
+    const request: GenerateOptions = {
+      provider: 'test-model',
+      model: 'm',
+      messages: [createUserMessage({ content: [{ type: 'text', text: 'x'.repeat(4_000) }], source: { kind: 'user' } })],
+      maxTokens: 3_000,
+    }
+    const options = frozen ? Object.freeze(request) : request
+
+    for await (const _chunk of ctx.llm.stream(options)) { /* drain */ }
+
+    expect(options.maxTokens).toBe(3_000)
+    expect(adapter.lastOptions?.maxTokens).toBeLessThan(3_000)
+    expect(adapter.lastOptions?.maxTokens).toBeGreaterThanOrEqual(1_024)
+    expect(Object.isFrozen(adapter.lastOptions)).toBe(frozen)
+  })
+
+  it.each([
+    { name: 'a request whose cap fits in the window', maxTokens: 1_000, contextWindow: 10_000 },
+    { name: 'a model without a declared context window', maxTokens: 3_000, contextWindow: undefined },
+    { name: 'a request without a cap', maxTokens: undefined, contextWindow: 4_000 },
+  ])('keeps the adapter request unchanged for $name', async ({ maxTokens, contextWindow }) => {
+    const ctx = new Context()
+    await ctx.use(LlmRuntime)
+    const adapter = new RecordingAdapter(SCRIPT)
+    adapter.resolveModel = async (provider, model) => ({
+      provider,
+      id: model,
+      name: model,
+      ...contextWindow === undefined ? {} : { context: { contextWindow } },
+    })
+    ctx.llm.registerAdapter(['test-model'], adapter)
+    const options: GenerateOptions = {
+      provider: 'test-model', model: 'm', messages: [], ...maxTokens === undefined ? {} : { maxTokens },
+    }
+
+    for await (const _chunk of ctx.llm.stream(options)) { /* drain */ }
+
+    expect(adapter.lastOptions).toBe(options)
+  })
+
   it('resolves the provider after llm/stream listeners have had a chance to route it', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     const adapter = new RecordingAdapter(SCRIPT)
     ctx.llm.registerAdapter(['routed'], adapter)
     ctx.on('llm/stream', (options, next) => {
@@ -1669,7 +1723,7 @@ describe('LlmRuntime', () => {
 
   it('dispatches identity-free user input beside durable assistant history', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     ctx.llm.registerAdapter(['historical'], new RecordingAdapter(SCRIPT))
     const target = new RecordingAdapter(SCRIPT)
     ctx.llm.registerAdapter(['target'], target)
@@ -1692,7 +1746,7 @@ describe('LlmRuntime', () => {
 
   it('keeps replay state when historical and target providers belong to the same adapter instance', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     const adapter = new RecordingAdapter(SCRIPT)
     ctx.llm.registerAdapter(['historical', 'target'], adapter)
     const replayState = { private: 'state' }
@@ -1717,7 +1771,7 @@ describe('LlmRuntime', () => {
 
   it('strips replay state but preserves provider and model when the target uses a different adapter instance', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     ctx.llm.registerAdapter(['historical'], new RecordingAdapter(SCRIPT))
     const target = new RecordingAdapter(SCRIPT)
     ctx.llm.registerAdapter(['target'], target)
@@ -1744,7 +1798,7 @@ describe('LlmRuntime', () => {
 
   it('preserves immutability while stripping replay state from frozen requests', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     ctx.llm.registerAdapter(['historical'], new RecordingAdapter(SCRIPT))
     const target = new RecordingAdapter(SCRIPT)
     ctx.llm.registerAdapter(['target'], target)
@@ -1790,6 +1844,8 @@ describe('LlmRuntime', () => {
     expect(() => new LlmError(1 as never, 'RATE_LIMIT')).toThrow(/message/)
     expect(() => new LlmError('busy', 1 as never)).toThrow(/code/)
     expect(() => new LlmError('busy', 'RATE_LIMIT', { requestId: 1 as never })).toThrow(/requestId/)
+    expect(() => new LlmError('busy', 'RATE_LIMIT', { traceId: brandString<ProviderTraceId>('') })).toThrow(/traceId/)
+    expect(() => new LlmError('busy', 'RATE_LIMIT', { traceId: 1 as never })).toThrow(/traceId/)
   })
 
   it('LlmError extends the shared HarnessError base', async () => {
@@ -1817,7 +1873,7 @@ describe('LlmRuntime', () => {
 
   it('removes the adapter when the returned disposer is called', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
 
     const dispose = ctx.llm.registerAdapter(['m1'], new ScriptedAdapter(SCRIPT))
     expect(ctx.llm.listProviders()).toEqual([{ id: 'm1', name: 'm1' }])
@@ -1827,7 +1883,7 @@ describe('LlmRuntime', () => {
 
   it('rejects duplicate adapter registration with DUPLICATE_ADAPTER code', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     ctx.llm.registerAdapter(['m1'], new ScriptedAdapter(SCRIPT))
     try {
       ctx.llm.registerAdapter(['m1'], new ScriptedAdapter(SCRIPT))
@@ -1841,7 +1897,7 @@ describe('LlmRuntime', () => {
 
   it('rejects empty and internally duplicated provider registrations atomically', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
     const adapter = new ScriptedAdapter(SCRIPT)
 
     expect(() => ctx.llm.registerAdapter([], adapter)).toThrow(expect.objectContaining({ code: 'INVALID_ADAPTER' }))
@@ -1852,7 +1908,7 @@ describe('LlmRuntime', () => {
 
   it('re-registers a model after its prior registration is disposed', async () => {
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
 
     const dispose = ctx.llm.registerAdapter(['m1'], new ScriptedAdapter(SCRIPT))
     expect(ctx.llm.listProviders()).toEqual([{ id: 'm1', name: 'm1' }])
@@ -1870,7 +1926,7 @@ describe('LlmRuntime', () => {
     // The leak this prevents: the effect's disposer has run, so a route added
     // afterwards would sit in the registry with nothing left to release it.
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
 
     const handle = ctx.llm.registerAdapter(['m1'], new ScriptedAdapter(SCRIPT))
     handle()
@@ -1883,7 +1939,7 @@ describe('LlmRuntime', () => {
     // `replace([])` is the settings-section-emptied case: legal, and it must
     // not be mistaken for disposal by the guard above.
     const ctx = new Context()
-    await ctx.plugin(LlmRuntime)
+    await ctx.use(LlmRuntime)
 
     const handle = ctx.llm.registerAdapter(['m1'], new ScriptedAdapter(SCRIPT))
     handle.replace([])
@@ -1897,7 +1953,7 @@ describe('LlmRuntime', () => {
 
 it('delegates image coordinate projections and preserves images for adapters without a resize policy', async () => {
   const ctx = new Context()
-  await ctx.plugin(LlmRuntime)
+  await ctx.use(LlmRuntime)
   try {
     const image = { attachmentId: brandString<AttachmentId>('sha256:' + 'a'.repeat(64)), mediaType: 'image/png' as const, bytes: 200, width: 640, height: 480 }
     ctx.llm.registerAdapter(['identity'], new ScriptedAdapter([]))

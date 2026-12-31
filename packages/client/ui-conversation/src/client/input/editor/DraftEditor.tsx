@@ -23,6 +23,7 @@ export interface DraftEditorProps {
   readonly placeholderText: string
   /** Session eligible for plugin guidance while the empty editor accepts input. */
   readonly placeholderSessionId: SessionId | undefined
+  readonly renderSlot: PropsRenderSlots<'conversation.input.reference.icon'>['renderSlot']
   readonly renderSlotChain: PropsRenderSlots<'conversation.input.placeholder'>['renderSlotChain']
   readonly ariaLabel: string
   readonly workspaceTrigger: boolean
@@ -39,7 +40,7 @@ export interface DraftEditorProps {
  */
 export function DraftEditor({
   classNames: css, editor, scrollRef, collapsed, editable, editorDisabled, phase, placeholderText, ariaLabel,
-  workspaceTrigger, workspacePickerOpen, onWorkspaceKeyDown, hint, showPlaceholder, placeholderSessionId, renderSlotChain,
+  workspaceTrigger, workspacePickerOpen, onWorkspaceKeyDown, hint, showPlaceholder, placeholderSessionId, renderSlot, renderSlotChain,
 }: DraftEditorProps): ReactNode {
   const placeholderId = useId()
   return (
@@ -67,7 +68,7 @@ export function DraftEditor({
               : renderSlotChain('conversation.input.placeholder', { sessionId: placeholderSessionId }, { fallback: placeholderText })}
           </div>
         )}
-        <DecoratorPortals editor={workspaceTrigger ? null : editor} />
+        <DecoratorPortals editor={workspaceTrigger ? null : editor} renderSlot={renderSlot} />
       </HoverCardGroup>
     </div>
   )

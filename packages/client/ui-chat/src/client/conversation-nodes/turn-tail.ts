@@ -75,19 +75,6 @@ function tailData(context: ConversationNodeContext<TurnTailState>): TurnTailChat
     .filter((candidate): candidate is Readonly<FinalAssistantChatData> => candidate.finalNode !== undefined)
     .sort((left, right) => left.finalNode.seq - right.finalNode.seq)
   const closing = finalized.findLast(hasText) ?? null
-  let latestTranscriptSeq = finalized.at(-1)?.finalNode.seq
-  for (const match of context.matches) {
-    const event = match.event
-    const candidate = event.type === 'tool/call'
-      || (event.type === 'tool/result' && event.surfaceOp === 'append')
-      || (event.type === 'turn/end' && event.data.reason.kind === 'error')
-      || event.type === 'llm/retry'
-      ? event.seq
-      : undefined
-    if (candidate !== undefined && (latestTranscriptSeq === undefined || candidate > latestTranscriptSeq)) {
-      latestTranscriptSeq = candidate
-    }
-  }
   const metrics = deriveTurnMetrics(finalized.map(candidate => candidate.finalNode)).get(end.event.data.turn)
   // Surface replacements appended after turn/end keep the replaced event's
   // turn tag; they rewrite old history and never open a new attempt, so the
@@ -104,7 +91,7 @@ function tailData(context: ConversationNodeContext<TurnTailState>): TurnTailChat
     seq: end.event.seq,
     time: end.event.time,
     closing,
-    branchUnavailable: closing === null || latestTranscriptSeq !== closing.finalNode.seq,
+    branchUnavailable: closing === null || end.event.data.reason.kind === 'interrupted',
     ...metrics?.ttftMs === undefined ? {} : { ttftMs: metrics.ttftMs },
     ...metrics?.tokensPerSecond === undefined ? {} : { tokensPerSecond: metrics.tokensPerSecond },
     ...metrics?.decodeTokensPerSecond === undefined ? {} : { decodeTokensPerSecond: metrics.decodeTokensPerSecond },

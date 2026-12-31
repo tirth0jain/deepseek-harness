@@ -94,7 +94,7 @@ export class HostConnectionService extends Service implements HostConnectionHand
     super(ctx, 'connection')
     this.owner = ctx
     this.browserAuth = options?.browserAuth ?? true
-    this.authentication = ctx['connection.authentication']
+    this.authentication = ctx['connection:authentication']
     this.browserPeer = new Peer(ctx, { principal: { kind: 'owner' } })
     ctx.effect(() => async () => {
       this.disposed = true
