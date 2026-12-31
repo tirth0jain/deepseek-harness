@@ -2,4 +2,4 @@
 .notice { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: 0.5px solid var(--dsw-alias-border-l3); border-radius: var(--dsw-radius-sm); color: var(--dsw-alias-label-primary); background: var(--dsw-alias-bg-l1); box-shadow: 0 4px 20px #0002; font-size: 13px; overflow-wrap: anywhere; }
 .text { display: grid; gap: 4px; }
 .detail { color: var(--dsw-alias-label-secondary); font-size: 12px; }
-.notice button { flex-shrink: 0; padding: 4px 8px; border: 0.5px solid var(--dsw-alias-border-l3); border-radius: 4px; color: inherit; background: transparent; cursor: pointer; }
+.notice button { flex-shrink: 0; padding: 4px 8px; border: 0.5px solid var(--dsw-alias-border-l3); border-radius: calc(4px * var(--dsw-corner-radius-scale, 1)); color: inherit; background: transparent; cursor: pointer; }

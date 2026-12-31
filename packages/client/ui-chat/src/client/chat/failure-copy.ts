@@ -44,6 +44,7 @@ export const FAILURE_RULES: ReadonlyMap<string, FailureRule> = new Map(Object.en
   CLIENT_UPGRADE_REQUIRED: { cause: 'upgradeRequired', action: 'upgrade', diagnostic: true },
   UNSUPPORTED_REASONING_EFFORT: { cause: 'unsupportedEffort', action: 'chooseEffort', diagnostic: false },
   INVALID_CONFIG: { cause: 'invalidConfig', action: 'checkModelSettings', diagnostic: true },
+  INVALID_MODEL_COST: { cause: 'invalidConfig', action: 'checkModelSettings', diagnostic: true },
 
   CONTEXT_WINDOW_EXCEEDED: { cause: 'contextWindow', action: 'compact', diagnostic: true },
   MODEL_SWITCH_COMPACTION_FAILED: { cause: 'switchCompaction', action: 'chooseLargerModel', diagnostic: true },
