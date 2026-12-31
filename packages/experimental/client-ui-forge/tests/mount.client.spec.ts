@@ -722,7 +722,7 @@ describe('mountForgePanel Session stores', () => {
     const f = await fixture()
     const host = f.checkout(S1).hooks.host
     expect(f.checkout(S2).hooks.host).toBe(host)
-    expect(host.getSnapshot()).toEqual({ home: '/home/octo', isLoopback: true })
+    expect(host.getSnapshot()).toEqual({ home: '/home/octo', isLoopback: true, canWriteSettings: true })
     const listener = vi.fn()
     const unsubscribe = host.subscribe(listener)
 

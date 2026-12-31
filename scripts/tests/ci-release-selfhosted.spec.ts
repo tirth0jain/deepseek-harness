@@ -48,8 +48,6 @@ function workflow(file: string): Workflow {
 // This is not an Actions interpreter: string case-folding and general coercion differ.
 // Missing context properties use the Actions empty-string value.
 function evaluate(expression: string, context: Record<string, string | boolean>): unknown {
-  // A bare runner label (`ubuntu-24.04`) is a value, not an expression.
-  if (/^[\w.-]+$/.test(expression.trim())) return expression.trim()
   const source = expression.trim().replace(/^\$\{\{|\}\}$/g, '')
     .replace(/\b(?:github|vars|runner|inputs|steps)(?:\.[a-zA-Z_][a-zA-Z_0-9-]*)+/g,
       key => JSON.stringify(context[key] ?? ''))
