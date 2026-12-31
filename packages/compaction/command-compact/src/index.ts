@@ -109,7 +109,7 @@ export function apply(ctx: Context): void {
     // lifetime ends first, so the drain waits for a cancellation it caused
     // rather than for however long a summarization model step would have taken.
     yield async () => {
-      lifetime.abort(new Error('command-compact was disposed'))
+      lifetime.abort(/* plain-error: Disposing the plugin cancels in-flight compactions through this abort reason. */ new Error('command-compact was disposed'))
       await Promise.allSettled(active)
     }
     yield ctx.commands.register({

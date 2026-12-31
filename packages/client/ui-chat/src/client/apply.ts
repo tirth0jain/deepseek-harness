@@ -405,7 +405,11 @@ export function apply(ctx: Context): void {
       inject: (sessionId: SessionId): StatsPillsInjected => ({
         loadThrough: (seq) => {
           const binding = ctx.sessions.binding(sessionId)
-          if (binding === undefined) throw new Error(`ui-chat: unknown session "${sessionId}"`)
+          if (binding === undefined) {
+            throw /* plain-error: The slot is injected with an existing Session; a missing binding is a composition invariant. */ new Error(
+              `ui-chat: unknown session "${sessionId}"`,
+            )
+          }
           return binding.session.loadThrough(seq)
         },
       }),

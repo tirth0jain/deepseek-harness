@@ -250,7 +250,11 @@ export class InputHub implements SessionInputResolver {
    */
   bindDraftPersistence(id: SessionId, write: (draft: DraftSnapshot) => void): () => void {
     const binding = this.sessions().binding(id)
-    if (binding === undefined) throw new Error(`conversation.input: session "${id}" resolved no binding`)
+    if (binding === undefined) {
+      throw /* plain-error: A direct id-addressed access resolves an existing Session binding; absence is a caller invariant. */ new Error(
+        `conversation.input: session "${id}" resolved no binding`,
+      )
+    }
     return this.shellFor(binding).bindDraftPersistence((draft) => {
       write(draft)
       this.draftSync.schedule(binding.session, draft.text)

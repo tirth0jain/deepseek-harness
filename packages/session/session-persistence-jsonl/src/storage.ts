@@ -19,6 +19,7 @@ import {
   materializeAppendBatch,
   SessionAlreadyOwnedError,
   SessionHandleClosedError,
+  SessionPersistenceCorruptionError,
   SessionPersistenceNotFoundError,
   type SessionPersistenceRevision,
   SessionReadOnlyError,
@@ -207,7 +208,10 @@ export class JsonlSessionHandle implements SessionHandle {
     if (offset === 0 && length === Number.MAX_SAFE_INTEGER) {
       const source = await this.storage.readStoredLog(path, this.id, signal)
       if (source.events.length < this.observedLength) {
-        throw new Error(`session "${this.id}": stored log shrank below a previously observed prefix (${source.events.length} < ${this.observedLength})`)
+        throw new SessionPersistenceCorruptionError(
+          `session "${this.id}": stored log shrank below a previously observed prefix (${source.events.length} < ${this.observedLength})`,
+          {},
+        )
       }
       this.observedLength = source.events.length
       return {
@@ -217,7 +221,10 @@ export class JsonlSessionHandle implements SessionHandle {
     }
     const window = await this.storage.readStoredLogWindow(path, this.id, offset, length, signal)
     if (window.eventCount < this.observedLength) {
-      throw new Error(`session "${this.id}": stored log shrank below a previously observed prefix (${window.eventCount} < ${this.observedLength})`)
+      throw new SessionPersistenceCorruptionError(
+        `session "${this.id}": stored log shrank below a previously observed prefix (${window.eventCount} < ${this.observedLength})`,
+        {},
+      )
     }
     this.observedLength = window.eventCount
     return { eventState: window.eventState, events: window.events }

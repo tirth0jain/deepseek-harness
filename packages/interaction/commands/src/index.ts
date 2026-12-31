@@ -204,7 +204,9 @@ function normalizeDefinition(definition: CommandDefinition): RegisteredCommand {
     throw new TypeError(`command "${definition.name}" handler must be a function`)
   }
   if (definition.detached !== undefined && typeof definition.detached !== 'boolean') {
-    throw new TypeError(`command "${definition.name}" detached flag must be a boolean`)
+    throw /* plain-error: Command validation reports programmer metadata errors as TypeError, like its siblings. */ new TypeError(
+      `command "${definition.name}" detached flag must be a boolean`,
+    )
   }
   const rawInput: unknown = definition.input
   let input: CommandInputDescriptor | undefined
@@ -301,7 +303,7 @@ export class CommandRuntime extends TypertRemoteService {
     // process is what ends it: the abort releases handlers that honor the signal
     // and the drain keeps a shutdown from dropping a settlement it still owes.
     ctx.effect(() => async () => {
-      this.lifetime.abort(new Error('the command runtime was disposed'))
+      this.lifetime.abort(/* plain-error: Disposing the runtime cancels detached handlers through this abort reason. */ new Error('the command runtime was disposed'))
       await Promise.allSettled([...this.detachedWork])
     }, 'commands: detached work lifetime')
   }

@@ -392,7 +392,7 @@ export class BrowserAuth {
   async manageLogins<T extends BrowserLoginLedger>(open: (realm: string) => Promise<T>): Promise<T> {
     const secret = this.secret
     if (secret === undefined) {
-      throw new Error('host-authentication-token: the authentication-free owner has no login realm')
+      throw /* plain-error: An authentication-free owner never manages logins; this is an internal misuse guard. */ new Error('host-authentication-token: the authentication-free owner has no login realm')
     }
     const ledger = await open(encodeBase64Url(signature(secret, 'dsh-host-authentication-token/login-realm')))
     this.ledger = ledger

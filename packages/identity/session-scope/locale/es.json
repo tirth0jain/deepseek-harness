@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Ámbito de sesión",
+    "description": "Ámbito de sesiones por usuario para implementaciones multiusuario: asigna una identidad de proxy inverso a las rutas que esa identidad puede ver."
+  }
+}

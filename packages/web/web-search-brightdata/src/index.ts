@@ -25,13 +25,6 @@ import {
 } from './provider.ts'
 import type { BrightDataSearchProviderOptions } from './provider.ts'
 
-export {
-  BRIGHTDATA_DEFAULT_BASE_URL,
-  BRIGHTDATA_DEFAULT_ZONE,
-  BRIGHTDATA_PROVIDER_ID,
-  BRIGHTDATA_SEARCH_URL,
-  BrightDataSearchProvider,
-} from './provider.ts'
 export type { BrightDataSearchProviderOptions } from './provider.ts'
 
 /** Cordis plugin name used by loader diagnostics. */
@@ -66,9 +59,6 @@ export const Config = z.object({
 
 /** Environment variable naming this provider's endpoint. */
 const BRIGHTDATA_BASE_URL_ENV = 'BRIGHTDATA_BASE_URL'
-
-/** Settings namespace carrying this provider's endpoint and key reference. */
-export const WEB_SEARCH_BRIGHTDATA_SETTINGS_NAMESPACE = 'web-search-brightdata'
 
 /**
  * Project one resolved section into the options the provider serves its next

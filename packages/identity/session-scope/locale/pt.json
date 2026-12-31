@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Escopo de sessão",
+    "description": "Escopo de sessões por usuário para implantações multiusuário: mapeia uma identidade de proxy reverso para os caminhos que essa identidade pode ver."
+  }
+}

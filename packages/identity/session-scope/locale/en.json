@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Session scope",
+    "description": "Per-user session scoping for multi-user deployments: maps a reverse-proxy identity to the paths that identity may see."
+  }
+}

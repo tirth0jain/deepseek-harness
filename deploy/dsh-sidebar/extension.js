@@ -55,12 +55,16 @@ function tokenFromLog(logPath, port) {
   // host (the native cookie authority) over the LAN literal on the same line.
   const scoped = [];
   for (let i = hits.length - 1; i >= 0; i--) {
+    let u;
     try {
-      const u = new URL(hits[i]);
-      const okPort = !port || u.port === String(port) || (u.port === '' && port === 80);
-      if (!okPort) continue;
-      scoped.push({ raw: hits[i], lb: loopbackHost(u) });
-    } catch { /* ignore */ }
+      u = new URL(hits[i]);
+    } catch (_invalidUrl) {
+      // A remembered token match that is not a parseable URL cannot belong to this harness listener.
+      continue;
+    }
+    const okPort = !port || u.port === String(port) || (u.port === '' && port === 80);
+    if (!okPort) continue;
+    scoped.push({ raw: hits[i], lb: loopbackHost(u) });
   }
   if (scoped.length) {
     const lb = scoped.find((x) => x.lb);

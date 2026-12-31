@@ -110,7 +110,8 @@ export interface SessionHandoffOutcome {
 }
 
 /** Structured session-handoff failure. */
-export class SessionHandoffError extends Error {
+export class SessionHandoffError
+  extends /* plain-error: The client wrapper mirrors SessionCreateError; the host RemoteFailure carries the code. */ Error {
   override readonly name = 'SessionHandoffError'
 
   /**
@@ -566,7 +567,11 @@ export class ClientSessions implements ISessions {
       try {
         await reference.ready
         const renamed = await reference.binding.session.rename(sourceTitle)
-        if (!renamed.ok) throw new Error(`handoff child rename failed: ${renamed.error.code}: ${renamed.error.message}`)
+        if (!renamed.ok) {
+          throw /* plain-error: The continuation exists; this post-creation rename failure is only displayed. */ new Error(
+            `handoff child rename failed: ${renamed.error.code}: ${renamed.error.message}`,
+          )
+        }
       } finally {
         reference.release()
       }

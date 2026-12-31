@@ -14,7 +14,8 @@ import { join } from 'node:path'
 import { Context } from '@deepseek-ai/cordis'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { PeerScope } from '@deepseek-ai/dsh-typert-protocol'
-import { assertVisibility, apply, callRoots, type SessionScopeConfig } from '../src/index.ts'
+import { apply, type SessionScopeConfig } from '../src/index.ts'
+import { assertVisibility, callRoots } from '../src/visibility.ts'
 
 const ADMIN = 'main.pastrami903@passfwd.com'
 

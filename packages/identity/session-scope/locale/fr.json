@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Portée de session",
+    "description": "Portée des sessions par utilisateur pour les déploiements multiacteurs : associe une identité de proxy inverse aux chemins que cette identité peut voir."
+  }
+}

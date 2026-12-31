@@ -1,0 +1,28 @@
+# Bilingual-pair consistency record for 2026-12-31-handoff-message-source.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write docs/persistence-changes/2026-12-31-handoff-message-source.md
+/:
+  en: 3d5a424ae7d7e46b
+  zh: c22a8e4a62d8cc1a
+/2026-12-31-handoff-message-source:
+  en: 07936627251d024e
+  zh: 78ef9d14b67ed42e
+/2026-12-31-handoff-message-source/summary:
+  en: eed7b5d8d3a472d1
+  zh: 282ae52e22531c1b
+/2026-12-31-handoff-message-source/table-of-contents:
+  en: 6cf314a069ceb451
+  zh: 9adff678e9ecab3b
+/2026-12-31-handoff-message-source/declaration:
+  en: 6907136f28e48c90
+  zh: 02f8298485f3d8e7
+/2026-12-31-handoff-message-source/compatibility:
+  en: 67f64aa5939a205b
+  zh: 308cc03350bd2ce7
+/2026-12-31-handoff-message-source/verification:
+  en: 29dfb8a6072f601a
+  zh: 1a22a8567f00dca6
+/2026-12-31-handoff-message-source/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

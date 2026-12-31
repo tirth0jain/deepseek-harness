@@ -1,7 +1,7 @@
 {
   "name": "@deepseek-ai/dsh-session-scope",
   "description": "Per-user session scoping for multi-user deployments: maps a reverse-proxy identity to the paths that identity may see",
-  "version": "0.2.1-rc.2",
+  "version": "0.4.1-alpha.1",
   "publishConfig": {
     "access": "public"
   },
@@ -18,12 +18,26 @@
       "types": "./lib/types/index.d.ts",
       "default": "./lib/index.js"
     },
+    "./policy": {
+      "types": "./lib/types/policy.d.ts",
+      "default": "./lib/types/policy.js"
+    },
+    "./visibility": {
+      "types": "./lib/types/visibility.d.ts",
+      "default": "./lib/types/visibility.js"
+    },
     "./src/*": "./src/*",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
   },
   "files": [
+    "locale/*.json",
     "lib/index.js",
-    "lib/types/**/*.d.ts"
+    "lib/types/**/*.js",
+    "lib/types/**/*.d.ts",
+    "lib/types/**/*.d.ts.map",
+    "lib/**/*.js.map",
+    "src"
   ],
   "license": "MIT",
   "peerDependencies": {

@@ -50,7 +50,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
   // already passed, and the launch-token exchange never registers. `entry-url`
   // still reports the plain URL because an open auth needs no token.
   if (ctx.connection.browserAuth === false) {
-    const open = BrowserAuth.open(ctx[Context.root])
+    const open = BrowserAuth.open(ctx.connection)
     const peer = ctx.connection.createPeer({ principal: { kind: 'owner' } })
     ctx.connection.authentication.register({ authenticate: () => peer })
     ctx.on('webserver/entry-url', (baseUrl, entries) => {

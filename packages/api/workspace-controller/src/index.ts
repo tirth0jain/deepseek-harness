@@ -2,7 +2,7 @@
 
 import { Context } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
-import { callVisibility } from '@deepseek-ai/dsh-session-scope'
+import { callVisibility } from '@deepseek-ai/dsh-session-scope/visibility'
 import { WorkspaceId as workspaceIdOf } from '@deepseek-ai/dsh-workspace'
 import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
 import type {} from '@deepseek-ai/dsh-api-remote-access'

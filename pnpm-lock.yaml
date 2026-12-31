@@ -25483,6 +25483,9 @@ importers:
       '@deepseek-ai/dsh-session-reference':
         specifier: workspace:*
         version: link:../../packages/context/session-reference
+      '@deepseek-ai/dsh-session-scope':
+        specifier: workspace:*
+        version: link:../../packages/identity/session-scope
       '@deepseek-ai/dsh-session-search':
         specifier: workspace:*
         version: link:../../packages/session-search/session-search

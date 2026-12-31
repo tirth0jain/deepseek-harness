@@ -2,7 +2,7 @@
 
 import type { Context } from '@deepseek-ai/cordis'
 import { brandString } from '@deepseek-ai/dsh-brand'
-import { assertVisibility, type PathVisibility } from '@deepseek-ai/dsh-session-scope'
+import { assertVisibility, type PathVisibility } from '@deepseek-ai/dsh-session-scope/visibility'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type { EnvironmentId, EnvironmentResource, WorkspaceId } from '@deepseek-ai/dsh-workspace/types'
 import type { Workspace } from '@deepseek-ai/dsh-workspace'

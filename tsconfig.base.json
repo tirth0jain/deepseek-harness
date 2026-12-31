@@ -287,6 +287,8 @@
       "@deepseek-ai/dsh-deepseek-llm-api-extensions/types": ["./packages/llm/deepseek-llm-api-extensions/src/types.ts"],
       "@deepseek-ai/dsh-llm-retry/types": ["./packages/llm/llm-retry/src/types.ts"],
       "@deepseek-ai/dsh-llm/message": ["./packages/llm/llm/src/message.ts"],
+      "@deepseek-ai/dsh-session-scope/policy": ["./packages/identity/session-scope/src/policy.ts"],
+      "@deepseek-ai/dsh-session-scope/visibility": ["./packages/identity/session-scope/src/visibility.ts"],
       "@deepseek-ai/dsh-commands/builtin": ["./packages/interaction/commands/src/builtin.ts"],
       "@deepseek-ai/dsh-commands/types": ["./packages/interaction/commands/src/types.ts"],
       "@deepseek-ai/dsh-jobs/types": ["./packages/jobs/jobs/src/types.ts"],

@@ -263,7 +263,7 @@ export function parseModelsDevCatalog(
 async function readBounded(response: Response): Promise<string> {
   const declared = Number(response.headers.get('content-length') ?? Number.NaN)
   if (Number.isFinite(declared) && declared > MODELS_DEV_MAX_BYTES) {
-    throw new Error(`catalog document declares ${String(declared)} bytes, over the ${String(MODELS_DEV_MAX_BYTES)} bound`)
+    throw /* plain-error: loadModelsDevCatalog contains every read failure and returns undefined; no code routes on it. */ new Error(`catalog document declares ${String(declared)} bytes, over the ${String(MODELS_DEV_MAX_BYTES)} bound`)
   }
   const body = response.body
   if (body === null) return await response.text()
@@ -276,7 +276,7 @@ async function readBounded(response: Response): Promise<string> {
       if (done) break
       total += value.byteLength
       if (total > MODELS_DEV_MAX_BYTES) {
-        throw new Error(`catalog document exceeded the ${String(MODELS_DEV_MAX_BYTES)} byte bound`)
+        throw /* plain-error: loadModelsDevCatalog contains every read failure and returns undefined; no code routes on it. */ new Error(`catalog document exceeded the ${String(MODELS_DEV_MAX_BYTES)} byte bound`)
       }
       chunks.push(value)
     }

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Sitzungsbereich",
+    "description": "Benutzerbezogene Sitzungsbereichssteuerung für Mehranwender-Installationen: ordnet eine Reverse-Proxy-Identität den Pfaden zu, die diese Identität sehen darf."
+  }
+}

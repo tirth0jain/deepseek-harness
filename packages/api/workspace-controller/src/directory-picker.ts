@@ -14,7 +14,8 @@ import type {
 // The seam owns the listing declaration; the generator requires the reference
 // site to name that package rather than this package's re-export of it.
 import type { DirectoryListing } from '@deepseek-ai/dsh-host-directory-picker/types'
-import { assertVisibility, callRoots, callVisibility, isWithin } from '@deepseek-ai/dsh-session-scope'
+import { isWithin } from '@deepseek-ai/dsh-session-scope/policy'
+import { assertVisibility, callRoots, callVisibility } from '@deepseek-ai/dsh-session-scope/visibility'
 import { Remote, RemoteError, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
 import type { RemoteErrorCode } from '@deepseek-ai/dsh-typert-protocol'
 
