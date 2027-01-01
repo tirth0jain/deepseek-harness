@@ -7,7 +7,9 @@
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { fireEvent } from '@testing-library/react'
 import type { LexicalEditor } from 'lexical'
-import { $createParagraphNode, $createTextNode, $getRoot, $getSelection, $isRangeSelection, createEditor } from 'lexical'
+import {
+  $createParagraphNode, $createTextNode, $getRoot, $getSelection, $isRangeSelection, BEFORE_INPUT_COMMAND, createEditor,
+} from 'lexical'
 import { registerPlainText } from '@lexical/plain-text'
 import { registerComposerKeymap } from '../src/client/contract/input/editor/keymap.ts'
 import { $createQuoteNode, QuoteNode } from '../src/client/contract/input/editor/QuoteNode.tsx'
@@ -109,6 +111,26 @@ describe('keymap keydown routing', () => {
     expect(event.defaultPrevented).toBe(false)
     expect(applicationKeydown).toHaveBeenCalledOnce()
     expect(editor.getEditorState().read(() => $getRoot().getTextContent())).toBe('unsent draft')
+  })
+
+  it.each([
+    { inputType: 'insertText', data: 'first\nsecond', pasted: true },
+    { inputType: 'insertText', data: 'first\n', pasted: true },
+    { inputType: 'insertText', data: 'single line', pasted: false },
+    { inputType: 'insertText', data: '\n', pasted: false },
+    { inputType: 'insertText', data: '\n\n', pasted: false },
+    { inputType: 'insertCompositionText', data: 'first\nsecond', pasted: false },
+  ])('routes multi-line keyboard text through paste: $inputType $data', ({ inputType, data, pasted }) => {
+    const editor = createEditor({ namespace: 'keyboard-paste', onError: (error) => { throw error } })
+    const pasteText = vi.fn()
+    onTestFinished(registerComposerKeymap(editor, {
+      arbitrate: () => 'pass', space: () => false, dismissPopup: () => {}, recallHistory: () => false,
+      canSubmit: () => true, submit: () => {}, intakeFiles: () => {}, pasteText,
+    }))
+    const event = new InputEvent('beforeinput', { inputType, data, cancelable: true })
+    editor.dispatchCommand(BEFORE_INPUT_COMMAND, event)
+    expect(event.defaultPrevented).toBe(pasted)
+    expect(pasteText.mock.calls).toEqual(pasted ? [[data]] : [])
   })
 
   it('routes Tab through arbitration and passes when unconsumed', () => {

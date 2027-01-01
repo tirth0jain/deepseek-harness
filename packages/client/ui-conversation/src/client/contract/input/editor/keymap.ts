@@ -10,6 +10,7 @@ import {
   KEY_DOWN_COMMAND, MOVE_TO_END,
   COMMAND_PRIORITY_CRITICAL, KEY_ARROW_DOWN_COMMAND, KEY_ARROW_UP_COMMAND, KEY_ENTER_COMMAND,
   KEY_ESCAPE_COMMAND, KEY_SPACE_COMMAND, KEY_TAB_COMMAND, PASTE_COMMAND,
+  BEFORE_INPUT_COMMAND,
 } from 'lexical'
 import { mergeRegister } from '@lexical/utils'
 import type { ArbitrateKey, ArbitrateOutcome } from '../../draft-editor.ts'
@@ -318,6 +319,17 @@ export function registerComposerKeymap(editor: LexicalEditor, handlers: Composer
       if (event?.repeat === true) return true // held-down Enter must not machine-gun sends
       if (!handlers.canSubmit()) return true
       handlers.submit(event?.ctrlKey === true || event?.metaKey === true)
+      return true
+    }, COMMAND_PRIORITY_CRITICAL),
+    editor.registerCommand(BEFORE_INPUT_COMMAND, (event) => {
+      // Android keyboards commit clipboard text as insertText without a paste event.
+      // Beside existing text Lexical leaves that insertion to the browser, which splits it
+      // into new blocks that Lexical discards, so only the first line would survive.
+      // Lexical handles data made only of line breaks.
+      const data = event.inputType === 'insertText' ? event.data : null
+      if (data === null || !data.includes('\n') || /^\n+$/u.test(data)) return false
+      event.preventDefault()
+      handlers.pasteText(data)
       return true
     }, COMMAND_PRIORITY_CRITICAL),
     editor.registerCommand(PASTE_COMMAND, (event) => {
